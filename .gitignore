@@ -11,11 +11,18 @@ data/*.parquet
 data/raw/
 data/interim/
 data/processed/
+data/graphs/
 artifacts/*.npz
+artifacts/checkpoints/
+results/checkpoints/
+*.npy
+*.npz
+*.parquet
 
 # Python cache
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -42,3 +49,11 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Legacy binary/data caches
+legacy/data_old/
+legacy/artifacts/*.npz
+legacy/phase1-report/**/*.pdf
+legacy/phase1-report/**/*.zip
+legacy/phase1-report/overleaf_latest/
+legacy/phase1-report/scratch/
