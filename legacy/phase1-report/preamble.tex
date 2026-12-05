@@ -1,0 +1,117 @@
+% Preamble for B.Tech Phase 1 Project Report (FedAgent-Bank)
+% Exact replication of SCTCE / KTU Report Format
+
+\usepackage[a4paper, left=32mm, right=25.4mm, top=28mm, bottom=28mm]{geometry}
+\usepackage{times} % Times New Roman font matching organized.pdf
+\usepackage{amssymb}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\onehalfspacing % 1.5 line spacing
+
+% Paragraph formatting
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+
+% Headers and Footers: strictly empty header, centered page number in footer
+\usepackage{fancyhdr}
+\pagestyle{plain}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Section Heading Formatting matching organized.pdf (centered chapter headings)
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\centering}
+  {\chaptertitlename\ \thechapter}{14pt}{\Huge}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\Huge\bfseries\centering}
+  {}{0pt}{}
+\titlespacing*{\chapter}{0pt}{15pt}{25pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+
+% Table of Contents & Dotted Leaders
+\usepackage{tocloft}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforechapskip}{6pt}
+
+% Graphics & Figures
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[labelfont=bf,labelsep=colon,justification=centering]{caption}
+\captionsetup[table]{position=below,skip=6pt}
+\captionsetup[figure]{position=below,skip=6pt}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{longtable}
+
+% Math
+\usepackage{amsmath, amsfonts}
+
+% TikZ Diagrams
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, shadows, fit, backgrounds, patterns}
+
+% Citations & Hyperlinks
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+% Bibliography heading name
+\renewcommand{\bibname}{References}
+
+% Project Specific Metadata Macros
+\newcommand{\projecttitle}{FedAgent-Bank:
+A Federated AI Agent System
+for Cross-Banking Fraud Detection}
+\newcommand{\shorttitle}{FedAgent-Bank}
+\newcommand{\degree}{Bachelor of Technology}
+\newcommand{\branch}{Computer Science and Engineering (Artificial Intelligence and Machine Learning)}
+\newcommand{\university}{APJ Abdul Kalam Technological University}
+\newcommand{\college}{Sree Chitra Thirunal College of Engineering}
+\newcommand{\collegelocation}{Trivandrum, Kerala}
+\newcommand{\department}{Department of Computer Science and Engineering}
+\newcommand{\batch}{2022--26}
+\newcommand{\submissiondate}{November 2026}
+
+% Team Members
+\newcommand{\namea}{Abhin C}
+\newcommand{\rolla}{SCT23AM003}
+\newcommand{\nameb}{Adithyan B M}
+\newcommand{\rollb}{SCT23AM004}
+\newcommand{\namec}{Benson Babu Jacob}
+\newcommand{\rollc}{SCT23AM026}
+\providecommand{\SCT}{SCT}
+
+% Faculty / Leadership
+\newcommand{\guide}{Prof. Rejimol Robinson R R}
+\newcommand{\guidedesignation}{Assistant Professor and Head} % VERIFY
+\newcommand{\coordinator}{Prof. Kavitha K V}
+\newcommand{\coordinatordesignation}{Assistant Professor} % VERIFY
+\newcommand{\hod}{Dr. Soniya B}
+\newcommand{\hoddesignation}{Professor and Head} % VERIFY
+

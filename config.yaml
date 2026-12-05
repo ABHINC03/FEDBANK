@@ -1,0 +1,56 @@
+# FEDBANK Reboot Phase 1 configuration
+# All paths are relative to the repository root and resolved via pathlib.Path.
+
+seed: 42
+
+paths:
+  raw_transaction: data/raw/train_transaction.csv
+  raw_identity: data/raw/train_identity.csv
+  interim_dir: data/interim
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+  reports_dir: reports
+
+split:
+  expected_rows: 590540
+  train_size: 273000
+  val_size: 58500
+  test_size: 58500
+  monitor_size: 200540
+  monitor_window_size: 3000
+  monitor_num_windows: 50
+
+runtime:
+  num_workers: 0
+  low_ram_threshold_gb: 16.0
+  v_block_size: 50
+
+features:
+  high_card_cols:
+    - card1
+    - card2
+    - card3
+    - card5
+    - addr1
+    - addr2
+    - P_emaildomain
+    - R_emaildomain
+    - DeviceInfo
+  low_card_cols:
+    - ProductCD
+    - card4
+    - card6
+    - M1
+    - M2
+    - M3
+    - M4
+    - M5
+    - M6
+    - M7
+    - M8
+    - M9
+    - DeviceType
+  skew_threshold: 2.0
+  z_clip: 5.0
+  corr_threshold: 0.95
+  k_sweep: [38, 48, 64, 100]

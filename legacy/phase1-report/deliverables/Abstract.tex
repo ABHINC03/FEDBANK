@@ -1,0 +1,49 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\fontsize{16pt}{20pt}\selectfont \textbf{FedAgent-Bank: Cross-Bank Fraud Detection using Federated Graph Attention Networks with Byzantine-Robust Aggregation and Differential Privacy}\par}
+
+\vspace{0.6cm}
+{\fontsize{12pt}{15pt}\selectfont \textbf{B.Tech Project (Phase 1) --- Abstract}\par}
+\vspace{0.2cm}
+{\fontsize{11pt}{14pt}\selectfont Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning)\par}
+{\fontsize{11pt}{14pt}\selectfont Sree Chitra Thirunal College of Engineering, Trivandrum\par}
+{\fontsize{11pt}{14pt}\selectfont APJ Abdul Kalam Technological University\par}
+
+\vspace{0.6cm}
+{\fontsize{11pt}{14pt}\selectfont
+\textbf{Team Members:} Abhin (SCT23AM\_\_\_), Adithyan (SCT23AM\_\_\_), Benson (SCT23AM\_\_\_)\par
+\textbf{Project Guide:} Prof. Rejimol Robinson, Assistant Professor, Dept. of CSE\par
+\textbf{Date of Submission:} November 2026\par
+}
+\end{center}
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.5cm}
+
+\noindent
+\textbf{Abstract}---Modern financial ecosystems face escalating threats from sophisticated financial fraud syndicates operating across institutional boundaries. While collaborative machine learning offers substantial potential to identify complex inter-bank fraud rings, strict data privacy regulations, commercial confidentiality, and competitive boundaries prevent banking institutions from pooling raw transaction databases into centralized repositories. Moreover, transaction records exhibit severe class imbalance, evolving temporal data drift, and localized structural non-uniformities. 
+
+To resolve these interconnected challenges, this project introduces \textbf{FedAgent-Bank}, an end-to-end decentralized framework designed for cross-bank fraud detection that synthesizes privacy-preserving federated optimization, relational graph neural representations, and robust trust-bootstrapped parameter aggregation. At each client banking node, localized transaction streams are modeled as dynamic relational subgraphs, capturing multi-hop connections across shared cards, devices, and merchant endpoints. A three-layer Graph Attention Network (GAT) with four attention heads operates over these subgraphs to assign learnable attention coefficients to suspicious neighborhood structures. 
+
+To overcome severe statistical heterogeneity across diverse bank institutions, local training is governed by the FedProx proximal objective. To mitigate privacy inversion and reconstruction attacks such as Deep Leakage from Gradients (DLG), client updates are perturbed using Differentially Private Stochastic Gradient Descent (DP-SGD) with bounded $L_2$-norm clipping and calibrated Gaussian noise injection via Opacus, providing formal $(\epsilon, \delta)$-differential privacy bounds on local training records. At the central server, the FLTrust aggregation protocol evaluates client update directions against a server-maintained clean root validation update, down-weighting updates that are not aligned with the reference update to resist Byzantine poisoning and gradient manipulation through ReLU-clipped cosine trust scoring and magnitude normalization. The aggregated global model is deployed into an autonomous Fraud Inference Agent executing real-time threshold scoring, automated alert generation, account containment, and audit logging. Planned empirical evaluations on the IEEE-CIS fraud benchmark across five simulated Flower nodes will systematically quantify detection performance (AUC-ROC, AUC-PR, recall at fixed false positive rates) across varying privacy budgets and adversarial corruption levels.
+
+
+\vspace{0.8cm}
+\noindent
+\textbf{Keywords:} Federated Learning, Graph Attention Networks, Financial Fraud Detection, Byzantine Robustness, FLTrust, FedProx, Differential Privacy, Opacus, IEEE-CIS Dataset.
+
+\end{document}

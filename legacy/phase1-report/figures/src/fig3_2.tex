@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    font=\small,
+    node distance=12mm,
+    db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=blue!70, fill=blue!15, thick, minimum height=1.3cm, minimum width=2.4cm, align=center, text width=2.2cm, inner sep=2pt},
+    proc/.style={rectangle, draw=blue!80, fill=white, rounded corners=4pt, thick, minimum height=1.2cm, text width=3.0cm, align=center, inner sep=3pt},
+    outbox/.style={rectangle, draw=gray!70, fill=gray!15, rounded corners=4pt, thick, minimum height=1.2cm, text width=3.0cm, align=center, inner sep=3pt},
+    arr/.style={-{Latex[length=3mm]}, thick, draw=blue!80}
+]
+
+    % Nodes
+    \node[db] (db) {\textbf{Transaction Logs}\\{\footnotesize(Local Bank DB)}};
+    \node[proc, right=14mm of db] (builder) {\textbf{Graph Builder}\\{\footnotesize(Drift-Aware, cuDF)}};
+    \node[outbox, right=14mm of builder] (subgraph) {\textbf{Client Subgraphs}\\{\footnotesize$\mathcal{G}_k = (\mathcal{V}_k, \mathcal{E}_k, X_k)$}};
+
+    % Arrows with clear labels above
+    \draw[arr] (db) -- node[above=2pt, font=\scriptsize\bfseries] {Ingest} (builder);
+    \draw[arr] (builder) -- node[above=2pt, font=\scriptsize\bfseries] {Construct} (subgraph);
+
+    % Container Box with title strictly ABOVE
+    \begin{scope}[on background layer]
+        \node[draw=blue!70, fill=blue!5, rounded corners=8pt, dashed, thick, inner ysep=8mm, inner xsep=6mm, fit=(db) (subgraph)] (container) {};
+    \end{scope}
+    \node[anchor=south west, font=\footnotesize\bfseries\itshape, text=blue!80!black] at ($(container.north west)+(3mm, 2mm)$) {Stage 1: Sovereign Bank Local Perimeter};
+
+\end{tikzpicture}

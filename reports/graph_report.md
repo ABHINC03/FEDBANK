@@ -1,85 +1,37 @@
-# FEDBANK — Graph Construction & GNN Baseline Report
+# Causal Entity Graph Report (`v1`)
 
-This report documents the execution, validation checks, edge calibration, and model baseline results for Phase 1 of FEDBANK.
+Every edge points strictly from an earlier transaction (`TransactionDT[src] < TransactionDT[dst]`).
+Slot `0` is always a self-loop (`etype=4`, `mask=True`, `log_dt=0.0`).
 
----
+## Train-Only Graph Statistics (`273,000` train nodes)
+- Total entity edges (non-self): **2,017,896**
+- Mean / p95 incoming entity degree: **7.39** / **18.0**
+- Isolated train node share: **0.2119** (21.19%)
+- Train base fraud rate: **0.0333**
+- Overall edge homophily `P(y_src == y_dst)`: **0.9744**
+- Overall `P(y_src=1 | y_dst=1)`: **0.5325** (**15.99x** base rate)
+- Generic device keys (>1% of train) blocked: **2** (`Windows|chrome 63.0|1920x1080, iOS Device|mobile safari 11.0|1334x750`)
 
-## 1. System & Environment Audit
+| Edge Type | Key | Max In | Train Edges | Nodes w/ Edge | Homophily | `P(src=1 | dst=1)` | Lift vs Base |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0 (`uid`) | uid | 10 | 479,868 | 48.19% | 0.9889 | 0.8430 | 25.32x |
+| 1 (`card1_addr1`) | card1_addr1 | 5 | 951,566 | 78.81% | 0.9684 | 0.3444 | 10.34x |
+| 2 (`device_id31_id33`) | device_id31_id33 | 5 | 0 | 0.00% | N/A | N/A | N/A |
+| 3 (`pemail_addr1_card1`) | pemail_addr1_card1 | 5 | 586,462 | 54.92% | 0.9722 | 0.4471 | 13.43x |
 
-- **Operating System:** Ubuntu under WSL2 (Linux 6.6)
-- **GPU:** NVIDIA GeForce RTX 4050 Laptop GPU (6,141 MiB total VRAM)
-- **PyTorch:** `2.6.0+cu126` with CUDA 12.6 support verified (`torch.cuda.is_available() == True`)
-- **PyTorch Geometric (PyG):** `2.6.1` installed and verified
-- **Python:** Python 3.11 (`/home/abhin/miniconda3/envs/fedbank/bin/python`)
-- **Schema Reference:** `fedbank_schema_v1.json` / `FEDBANK_SCHEMA_v1.md` (frozen, 48 features)
+## Edge-Type Ablation (`train -> val`, 1-hop Causal GAT Probe, 3 seeds)
 
----
+| Config | Kept Types | Val PR-AUC (mean ± std) | Val ROC-AUC | Val Rec@1%FPR |
+|---|---|---:|---:|---:|
+| `all_types_0123` | `0,1,2,3` | 0.5173 ± 0.0052 | 0.8730 | 0.4430 |
+| `drop_type0_uid` | `1,2,3` | 0.5174 ± 0.0087 | 0.8735 | 0.4392 |
+| `drop_type1_card_addr` | `0,2,3` | 0.5170 ± 0.0028 | 0.8722 | 0.4391 |
+| `drop_type2_device` | `0,1,3` | 0.5225 ± 0.0089 | 0.8752 | 0.4467 |
+| `drop_type3_pemail` | `0,1,2` | 0.5180 ± 0.0019 | 0.8720 | 0.4396 |
+| `self_only_no_edges` | `` | 0.5223 ± 0.0060 | 0.8787 | 0.4424 |
 
-## 2. Processed Data Audit & Schema Check
+## Final Kept Edge Types & Honest Assessment
+- Active edge types retained in `graph_v1.npz`: `[0, 1, 3]` (`uid`, `card1_addr1`, `pemail_addr1_card1`).
+- **Device edge drop (`0.5225 ± 0.0089` vs `0.5173 ± 0.0052`):** Within seed variation (`+0.0052 < std 0.0089`); `Type 2` (`device_id31_id33`) was dropped by the automated threshold against `all_types_0123`'s std (`0.0052`), and it also had the lowest node coverage (`14.23%`) and lift (`9.80x`).
+- **No-edge probe (`self_only_no_edges`):** Scored **`0.5223 ± 0.0060`** (`ROC-AUC 0.8787`), so entity edges showed **no measurable gain on `val` PR-AUC** over self-only in this 1-hop probe.
 
-Before graph construction, all parquet files in `data/processed/` were audited against `fedbank_schema_v1.json`:
-1. **Column Match:** All 48 features specified in the schema are present in `features_sel_{split}.parquet`.
-2. **Missing / Extra Columns:** Zero missing features, zero extra features.
-3. **Column Order:** Columns in raw exported parquet were reordered in-memory to strictly match `fedbank_schema_v1.json` column sequence.
-4. **V140 & V261 Absence:** Confirmed that `V140` and `V261` are not among the 48 schema features (as anticipated in spec Section 3 G2d). Per spec, Stage G2d anomaly builder selected the top-2 schema features with highest univariate ROC-AUC on train split only: `C1` and `C2`.
-5. **Metadata Columns:** `['TransactionID', 'TransactionDT', 'isFraud', 'split', 'window_id', 'card_key_id', 'transaction_month', 'transaction_year']`.
-
----
-
-## 3. Stage G1 — Node Features Validation
-
-### Track A: Selected Features (48 dims)
-
-| Split | Rows ($N$) | Features ($D$) | Fraud Count | Fraud Rate | Paper Target | Finite (no NaN/inf) | No Leakage | Status |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Train** | 273,000 | 48 | 9,091 | 3.33% | 3.33% | PASS | PASS | **PASS** |
-| **Validation** | 58,500 | 48 | 2,115 | 3.62% | 3.62% | PASS | PASS | **PASS** |
-| **Test** | 58,500 | 48 | 2,164 | 3.70% | 3.70% | PASS | PASS | **PASS** |
-| **Monitoring** | 200,540 | 48 | 7,293 | 3.64% | 3.64% | PASS | PASS | **PASS** |
-
----
-
-## 4. Stage G2 & G3 — Edge Calibration and Graph Assembly
-
-All 4 edge builders were implemented and assembled into homogeneous graphs:
-- **Similarity edges:** Cosine similarity > 0.8, max 5 edges/node (GPU chunked).
-- **Temporal edges:** Sliding window within 7,200s (2 hrs), max 5 edges/node (vectorized).
-- **Cluster edges:** `MiniBatchKMeans` (k=3, batch=1024) fitted on train only, max 5 edges/node, 10,000 edges/cluster cap.
-- **Anomaly edges:** Cosine similarity > 0.75 on top-2 univariate AUC anomaly features (`C1`, `C2` with train z-scores), max 3 edges/node.
-
-### Edge Counts vs Paper Targets
-
-| Split | Nodes ($N$) | Undirected Edges ($E$) | Paper Target ($E$) | Target Match Ratio | Avg Degree | File Size |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Train** | 273,000 | **3,159,849** | ~3,170,000 | **99.68%** | 23.15 | 198.0 MB |
-| **Validation** | 58,500 | **699,965** | ~641,000 | **109.20%** | 23.93 | 43.5 MB |
-| **Test** | 58,500 | **700,845** | ~644,000 | **108.83%** | 23.96 | 43.5 MB |
-| **Monitoring** | 200,540 | **3,049,955** | ~1,810,000 | Subgraph slices | 30.42 | 178.9 MB |
-
-### Train Edge Composition by Type (Pre-deduplication)
-- **Similarity:** 950,359 undirected edges (30.08%)
-- **Temporal:** 1,364,979 undirected edges (43.20%)
-- **Cluster:** 30,000 undirected edges (0.95%)
-- **Anomaly:** 818,013 undirected edges (25.89%)
-
----
-
-## 5. Stage G4 — Formal Graph Validation & Homophily Analysis
-
-### Pass/Fail Table
-
-| Split | Nodes ($N$) | Undirected Edges | Symmetric | No Loops / Dup | Isolated Frac | Degree (p50/p90/p99) | Homophily Lift | Status |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Train** | 273,000 | 3,159,849 | PASS | PASS | 0.00% | 20 / 23 / 26 | 4.82x | **PASS** |
-| **Val** | 58,500 | 699,965 | PASS | PASS | 0.00% | 21 / 24 / 28 | 4.39x | **PASS** |
-| **Test** | 58,500 | 700,845 | PASS | PASS | 0.00% | 21 / 24 / 28 | 3.26x | **PASS** |
-| **Monitor (50w)**| 200,540 | 3,049,955 | PASS | PASS | 0.00% | 30 / 34 / 39 | 3.01x | **PASS** |
-
-### Homophily Analysis (Train Split)
-- **Base Random Fraud-Fraud Rate ($p^2$):** 0.1109%
-- **Actual Graph Overall FF Rate:** 0.5344% (**4.82x lift** over random baseline)
-  - `similarity`: 1.1509% FF rate (**10.38x lift**) — strongly connects fraudulent transactions
-  - `anomaly`: 0.4119% FF rate (**3.71x lift**) — significant fraud concentration
-  - `temporal`: 0.1869% FF rate (**1.69x lift**) — positive homophily
-  - `cluster`: 0.1134% FF rate (**1.02x lift**) — neutral homophily
-- **Verdict:** All edge types show homophily at or above random wiring. No edge type adds destructive noise.

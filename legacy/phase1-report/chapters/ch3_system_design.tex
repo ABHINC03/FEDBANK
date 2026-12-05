@@ -1,0 +1,346 @@
+\chapter{System Design}
+\label{ch:system_design}
+
+\section{Introduction to Design}
+\label{sec:design_intro}
+
+The design of the \shorttitle\ framework is guided by the fundamental imperative to enable collaborative, cross-institutional financial fraud detection while strictly upholding banking secrecy laws, statutory privacy regulations, and adversarial robustness. In traditional financial computing environments, security strategies are constrained by a direct trade-off: institutions must either preserve data privacy by isolating their databases---thereby remaining vulnerable to distributed cross-bank fraud syndicates---or pool raw transaction logs into centralized data lakes, risking catastrophic regulatory violations and competitive data leakage.
+
+\shorttitle\ resolves this dichotomy through a modular, four-stage decentralized architecture. Instead of transporting sensitive raw transactions across institutional boundaries, the system brings collaborative machine learning intelligence directly to each bank's sovereign infrastructure. By integrating relational graph representations, attention-based local modeling, proximal federated optimization, formal differential privacy, trust-bootstrapped Byzantine aggregation, and an autonomous downstream decision agent, \shorttitle\ provides a comprehensive blueprint for financial cybercrime defense.
+
+\subsection*{Design Principles and Goals}
+The architectural formulation of \shorttitle\ is governed by five foundational design goals:
+\begin{enumerate}
+    \item \textbf{Provable Data Privacy:} Raw transaction records, customer account identifiers, card numbers, device hashes, and institutional metadata never leave the originating bank's secure computational perimeter. Furthermore, exported model parameter updates satisfy formal $(\epsilon, \delta)$-differential privacy bounds at the record level, mitigating gradient inversion and membership inference risks.
+    \item \textbf{Byzantine and Poisoning Resilience:} The federated learning protocol is designed to resist adversarial client behaviors, maintaining convergence even if participating client banks inject poisoned updates or attempt backdoor attacks designed to conceal specific fraud rings.
+    \item \textbf{Convergence Stability Under Heterogeneity:} The system stabilizes optimization convergence and prevents model divergence in the presence of extreme non-IID statistical heterogeneity across diverse commercial banking institutions.
+    \item \textbf{Modularity and Extensibility:} The four architectural stages remain cleanly decoupled through well-defined tensor and API interfaces, permitting independent technological upgrades without disrupting the global pipeline.
+    \item \textbf{Operational Explainability and Auditability:} Downstream fraud decisions are fully traceable, providing transparent risk scores and maintaining a persistent, tamper-evident audit archive to support regulatory compliance and continuous model retraining.
+\end{enumerate}
+
+\subsection*{High-Level Data and Information Flow}
+The end-to-end operational lifecycle of \shorttitle\ progresses across four primary stages, as illustrated in the system architecture diagram (Figure~\ref{fig:overall_architecture}): local data preprocessing and graph construction at sovereign bank nodes (Stage~1), private local GAT training with proximal regularization and DP-SGD (Stage~2), secure trust-bootstrapped server aggregation via FLTrust (Stage~3), and downstream autonomous fraud risk scoring and mitigation via the Fraud Inference Agent (Stage~4).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{End-to-End System Architecture of FedAgent-Bank across the Four Operational Stages}
+\label{fig:overall_architecture}
+\end{figure}
+
+\section{Architecture Description}
+\label{sec:arch_description}
+
+This section provides an architectural and functional breakdown of each of the four stages comprising \shorttitle, followed by an analysis of inter-stage flows, trust boundaries, and security guarantees.
+
+\subsection{Stage 1: Local Data \& Graph Construction (at each bank)}
+\label{subsec:stage1}
+
+\subsubsection*{Purpose and Operational Objectives}
+Stage~1 operates entirely within the private computational perimeter of each commercial banking institution. Its primary purpose is to transform high-velocity tabular transaction logs into structured, drift-resilient relational subgraphs without transmitting raw customer data outside the bank's sovereign perimeter.
+
+\subsubsection*{Inputs and Data Ingestion}
+The input to Stage~1 consists of raw transactional logs ingested into the bank's internal relational or time-series database. Following the benchmark IEEE-CIS Fraud Detection dataset, transaction attributes comprise:
+\begin{itemize}
+    \item \textbf{Transaction Identifiers and Metadata:} Unique transaction ID, transaction timestamp offset (\texttt{TransactionDT} in seconds), and monetary transaction amount.
+    \item \textbf{Time-Delta Features:} Features \texttt{D1}--\texttt{D15} representing normalized time intervals from prior cardholder activities.
+    \item \textbf{Payment Card Attributes:} Categorical and numerical fields identifying card brand, card type (debit/credit), issuing bank identifier, and cardholder account hash (\texttt{card\_key\_id}).
+    \item \textbf{Digital Footprint and Device Features:} Device type, operating system version, browser user-agent hash, and client IP subnet.
+    \item \textbf{Address and Merchant Attributes:} Billing and shipping address zip codes, merchant category codes, and purchaser email domain groupings.
+    \item \textbf{Count and Velocity Indicators:} V-series and C-series payment frequency counts.
+\end{itemize}
+
+\subsubsection*{Internal Pipeline and Step-by-Step Processing}
+As depicted in Figure~\ref{fig:stage1_tikz}, the Stage~1 pipeline executes three sequential components:
+
+\begin{enumerate}
+    \item \textbf{Chronological Preprocessing and Feature Selection:} In financial environments, feature distributions shift continuously over time due to seasonal spending trends and evolving fraudster behaviors~\cite{menezes2025robustness}. Stage~1 implements a chronological train/validation/test split structured into temporal observation windows (\texttt{window\_id}). From the raw feature space, a reduced subset of 48 selected features is extracted based on domain importance, missing value filtering, and correlation analysis. Numerical features are scaled locally, and categorical identifiers are encoded. GPU acceleration is applied using the RAPIDS cuDF library to streamline data preparation.
+    \item \textbf{Graph Builder and Relational Inference:} The Graph Builder constructs homogeneous transaction subgraphs where each node $v_i \in \mathcal{V}$ corresponds to an individual financial transaction. Relational edges $e_{ij} = (v_i, v_j) \in \mathcal{E}$ are constructed based on domain-specific relational rules:
+    \begin{itemize}
+        \item \textit{Shared Card Relation ($R_1$):} Both transactions share the identical cardholder identifier (\texttt{card\_key\_id}) within a sliding temporal window of $\Delta t \le 7200$~seconds (2 hours).
+        \item \textit{Feature Similarity Relation ($R_2$):} Transactions exhibiting high cosine similarity ($> 0.8$) across normalized identity features within the same temporal window.
+        \item \textit{Cluster Association Relation ($R_3$):} Transactions co-assigned to the same behavioral transaction cluster via MiniBatch $k$-Means ($k=3$).
+        \item \textit{Anomaly Association Relation ($R_4$):} Transactions sharing extreme percentile activations on primary anomaly indicator attributes ($C1, C2$).
+    \end{itemize}
+    \item \textbf{Temporal Subgraph Partitioning:} Transactions are partitioned into chronological windows $\mathcal{W}_t$. Each bank retains its sovereign subgraph $\mathcal{G}_k = (\mathcal{V}_k, \mathcal{E}_k, X_k, Y_k)$, where $X_k \in \mathbb{R}^{|\mathcal{V}_k| \times 48}$ is the node feature matrix and $Y_k \in \{0, 1\}^{|\mathcal{V}_k|}$ represents binary fraud labels (0 denotes legitimate and 1 denotes confirmed fraud).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/src/fig3_2.tex}
+\caption{Stage 1: Local Data Ingestion and Relational Graph Construction at Bank Node}
+\label{fig:stage1_tikz}
+\end{figure}
+
+
+\subsubsection*{Outputs and Boundary Guarantees}
+The output of Stage~1 is a structured set of PyTorch Geometric (PyG) graph tensors consumed exclusively by Stage~2. No transaction details, customer names, or edge lists ever leave the bank's local computational silo.
+
+\subsection{Stage 2: Client GNN Training}
+\label{subsec:stage2}
+
+\subsubsection*{Purpose and Operational Objectives}
+Stage~2 executes localized representation learning and parameter optimization. Operating on the subgraphs generated in Stage~1, each client bank trains an expressive Graph Attention Network to identify complex topological fraud patterns, applies proximal regularization to prevent divergence under statistical heterogeneity, and perturbs parameter gradients to enforce mathematical differential privacy.
+
+\subsubsection*{Internal Pipeline and Step-by-Step Processing}
+As depicted in Figure~\ref{fig:stage2_tikz}, Stage~2 comprises four tightly integrated functional modules:
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3.3.png}
+\caption{Stage 2: Local FraudGAT Training with FedProx Objective and Opacus DP-SGD}
+\label{fig:stage2_tikz}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Three-Layer, Four-Head FraudGAT Architecture:} Each bank initializes a local deep Graph Attention Network (FraudGAT) parameterized by weight tensors $w_k$. The model consists of three sequential graph attention layers with four independent attention heads per layer ($K=4$). Attention coefficients dynamically evaluate the suspiciousness of adjacent transactions, as formalized in Equations~\eqref{eq:gat_attention_raw}--\eqref{eq:gat_output}.
+    \item \textbf{FedProx Proximal Objective Regularization:} Because each bank's customer base and fraud incidence vary significantly, unconstrained local training leads to client drift. To enforce stable convergence across non-IID bank partitions, local optimization minimizes the class-weighted cross-entropy loss augmented with a quadratic proximal penalty $\frac{\mu}{2}\|w - w^t\|_2^2$, as defined in Equation~\eqref{eq:fedprox_obj}.
+    \item \textbf{Opacus Differential Privacy Layer (DP-SGD):} To mitigate privacy inversion threats such as Deep Leakage from Gradients (DLG)~\cite{zhu2019deep}, each client bank integrates DP-SGD via the PyTorch Opacus engine. Per-sample gradients are clipped to a maximum $L_2$-norm threshold $C$ (Equation~\eqref{eq:dp_clipping}) and perturbed with calibrated Gaussian noise (Equation~\eqref{eq:dp_noise}). Privacy expenditure is tracked using the Rényi Differential Privacy (RDP) accountant, providing certified $(\epsilon, \delta)$-differential privacy bounds at the record level.
+    \item \textbf{Local Parameter Update Formulation:} At the conclusion of local training, client bank $k$ computes its parameter update vector $\Delta w_k^t = w_k^{t, E} - w^t$, where $w_k^{t, E}$ represents the model parameters after $E$ local epochs.
+\end{enumerate}
+
+\subsubsection*{Outputs and Export Boundary}
+The output of Stage~2 is the differentially private, regularized parameter update vector $\Delta w_k^t$. This vector is serialized and transmitted over encrypted TLS channels to the central server in Stage~3.
+
+\subsection{Stage 3: Secure Federated Server}
+\label{subsec:stage3}
+
+\subsubsection*{Purpose and Operational Objectives}
+Stage~3 is hosted on the coordinating server infrastructure of the banking consortium. Its primary purpose is to aggregate client parameter updates into an improved global fraud detection model while maintaining resilience against Byzantine poisoning, adversarial backdoors, and unaligned client updates.
+
+\subsubsection*{Adversarial Threat Model}
+In a realistic cross-bank consortium, participating nodes cannot be naively assumed to be fully honest. Stage~3 operates under a Byzantine threat model where participating banking nodes may be compromised or act maliciously:
+\begin{itemize}
+    \item \textbf{Untargeted Model Poisoning:} Malicious clients transmit arbitrary corrupted parameter vectors or inverted gradients to degrade global model performance.
+    \item \textbf{Targeted Backdoor Attacks:} Attackers transmit crafted parameter updates designed to force the global model to misclassify transactions containing specific trigger attributes as legitimate.
+    \item \textbf{Unaligned and Free-Riding Updates:} Participants upload uninformative or unaligned updates without contributing meaningful gradient information.
+\end{itemize}
+
+\subsubsection*{Internal Pipeline and Step-by-Step Processing}
+To address this threat model, Stage~3 implements the FLTrust trust-bootstrapping protocol~\cite{cao2021fltrust}, as depicted in Figure~\ref{fig:stage3_tikz}:
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3.4.png}
+\caption{Stage 3: Server Trust Bootstrapping, Normalization, and Aggregation via FLTrust}
+\label{fig:stage3_tikz}
+\end{figure}
+
+
+\begin{enumerate}
+    \item \textbf{Server Root Validation Dataset ($D_0$):} The consortium server maintains a small, clean root validation dataset $D_0$. In our banking design, $D_0$ is assumed to originate from a curated set of historical public fraud records, consented benchmark transactions, or synthetic transaction templates validated by the consortium regulatory coordinator. In each round $t$, the server executes local training on $D_0$ to compute a reference update $g_0^t = w_0^{t, E} - w^t$.
+    \item \textbf{Directional Trust Scoring via ReLU-Clipped Cosine Similarity:} The server measures the directional cosine similarity of each client update relative to the reference update $g_0^t$, computing trust score $TS_k^t$ per Equation~\eqref{eq:fltrust_score}. Unaligned or negative-cosine updates are clipped to zero trust.
+    \item \textbf{Magnitude Normalization:} Client updates are normalized to project them onto the hypersphere with radius equal to $\|g_0^t\|_2$ (Equation~\eqref{eq:fltrust_norm}), preventing malicious magnitude scaling attacks.
+    \item \textbf{Trust-Weighted Robust Aggregation:} The global parameter update $g^t$ is computed as the normalized trust-weighted average (Equation~\eqref{eq:fltrust_agg}), and global weights are updated via $w^{t+1} = w^t + \eta_g g^t$.
+\end{enumerate}
+
+\subsubsection*{Outputs and Distribution Boundary}
+The output of Stage~3 is the refined global model parameter state $w^{t+1}$. It is broadcast back to Stage~2 across all banks for continued training, and deployed directly to the Stage~4 Fraud Inference Agent.
+
+\subsection{Stage 4: Fraud Inference Agent}
+\label{subsec:stage4}
+
+\subsubsection*{Purpose and Operational Objectives}
+Stage~4 bridges model training and active commercial bank operations. Deployed inside each participating banking institution, the Fraud Inference Agent evaluates live streaming transactions using the deployed global GAT model, executes automated policy-driven mitigation actions, and maintains an immutable audit archive.
+
+\subsubsection*{Internal Pipeline and Step-by-Step Processing}
+As depicted in Figure~\ref{fig:stage4_tikz}, Stage~4 operates as an autonomous loop adhering to the intelligent agent paradigm: \textbf{Observe $\rightarrow$ Decide $\rightarrow$ Act $\rightarrow$ Log}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3.5.png}
+\caption{Stage 4: Fraud Decision Engine, Automated Mitigation Policy, and Audit Archive}
+\label{fig:stage4_tikz}
+\end{figure}
+
+
+\begin{enumerate}
+    \item \textbf{Online Graph Embedding and Scoring (Observe):} As incoming payment authorizations arrive, the agent projects the transaction into the active local graph. The deployed FraudGAT evaluates the node's local neighborhood, generating a fraud risk score $p = \sigma(\text{FraudGAT}(v_{\text{new}}, \mathcal{N}(v_{\text{new}}))) \in [0, 1]$.
+    \item \textbf{Fraud Decision Logic (Decide):} In alignment with the primary system architecture (Figure~\ref{fig:overall_architecture}), the decision engine evaluates risk score $p$ against decision threshold $\tau_{\text{high}}$:
+    \begin{itemize}
+        \item \textit{Outcome Yes ($p \ge \tau_{\text{high}}$):} Transaction is categorized as critical fraud risk requiring immediate defensive intervention.
+        \item \textit{Outcome No ($p < \tau_{\text{high}}$):} Transaction does not trigger immediate blocking. Within this branch, transactions with elevated risk ($\tau_{\text{low}} \le p < \tau_{\text{high}}$) are routed to an enhanced-monitoring queue for analyst review, while transactions with $p < \tau_{\text{low}}$ are cleared normally.
+    \end{itemize}
+    \item \textbf{Policy Enforcement and Containment (Act):}
+    \begin{itemize}
+        \item \textit{Block Account / Raise Alert:} If $p \ge \tau_{\text{high}}$, the agent executes real-time containment: declining payment authorization via API, temporarily restricting the card credential, and dispatching high-priority security alerts.
+        \item \textit{Monitor Transactions:} If $p < \tau_{\text{high}}$, the transaction is approved, with suspicious cases flagged for observation.
+    \end{itemize}
+    \item \textbf{Fraud Inference Archive (Log):} Every authorization evaluation---including feature hashes, attention distribution weights, calculated risk scores, and execution timestamps---is logged into the Fraud Inference Archive for compliance auditing and model retraining.
+\end{enumerate}
+
+\subsection{End-to-End Inter-Stage Flows and Cross-Stage Concerns}
+\label{subsec:cross_stage}
+
+\subsubsection*{Round-by-Round Operational Walkthrough}
+The integrated lifecycle of \shorttitle\ progresses through coordinated federated rounds:
+\begin{enumerate}
+    \item \textbf{Round Initialization:} The central server designates communication round $t$, loads global model weights $w^t$, and broadcasts $w^t$ to participating banks.
+    \item \textbf{Local Graph Induction (Stage 1):} Each bank ingests recent transactions, applies cuDF-accelerated preprocessing, and updates the local subgraph $\mathcal{G}_k^t$.
+    \item \textbf{Private Local Optimization (Stage 2):} Each bank initializes its local FraudGAT with $w^t$, performs $E$ epochs of FedProx optimization, clips gradients at threshold $C$, injects calibrated noise $\sigma$, and computes update $\Delta w_k^t$.
+    \item \textbf{Encrypted Parameter Upload:} Client banks transmit updates $\{\Delta w_1^t, \dots, \Delta w_K^t\}$ over TLS to the server.
+    \item \textbf{Trust-Bootstrapped Aggregation (Stage 3):} The server computes reference update $g_0^t$ on $D_0$, calculates trust scores $TS_k^t$, normalizes magnitudes, and computes consensus update $g^t$.
+    \item \textbf{Global Model Update:} The server updates global weights $w^{t+1} = w^t + \eta_g g^t$. Training iterates until convergence.
+    \item \textbf{Operational Deployment (Stage 4):} The validated global parameter state is deployed to each bank's local Fraud Inference Agent.
+\end{enumerate}
+
+\subsubsection*{Trust Boundaries and Information Partitioning}
+Table~\ref{tab:trust_boundaries} defines the strict data boundaries enforced across the system.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Information Asset} & \textbf{Residency Domain} & \textbf{Confidentiality \& Access Policy} \\
+\hline
+Raw Transaction Records & Local Bank Only & Sovereign boundary; zero external transmission. \\
+\hline
+Customer PII \& Account Hashes & Local Bank Only & Local encryption; never exposed to server or peers. \\
+\hline
+Relational Graph Topology & Local Bank Only & Subgraphs maintained strictly within local memory. \\
+\hline
+Local Model Gradients & Local Bank Only & Perturbed with DP-SGD noise before export. \\
+\hline
+Parameter Updates ($\Delta w_k^t$) & Server \& Local Bank & Transmitted via TLS; protected by $(\epsilon, \delta)$-DP. \\
+\hline
+Global Model Weights ($w^t$) & Consortium-Wide & Broadcast openly to all authorized banking nodes. \\
+\hline
+Server Root Dataset ($D_0$) & Server Only & Maintained securely by consortium coordinator. \\
+\hline
+Inference Audit Archive & Local Bank Only & Retained locally for regulatory compliance. \\
+\hline
+\end{tabularx}
+\caption{System Trust Boundaries and Data Residency Guarantees}
+\label{tab:trust_boundaries}
+\end{table}
+
+\subsubsection*{Privacy Budget Accounting}
+The privacy expenditure of the consortium is tracked via the Rényi Differential Privacy (RDP) accountant. For a target privacy budget $(\epsilon, \delta)$, with sub-sampling ratio $q = |\mathcal{B}| / |\mathcal{V}_k|$, noise multiplier $\sigma$, and total training steps $T_{\text{steps}} = T \cdot E$, the cumulative privacy loss is tracked across rounds. Hyperparameters (clipping threshold $C$ and noise scale $\sigma$) will be calibrated to target $\epsilon \le 4.0$ with $\delta = 10^{-5}$ across a planned 50-round training schedule in Phase~2.
+
+\section{Tools and Technologies Used}
+\label{sec:tools_tech}
+
+The implementation of \shorttitle\ synthesizes modern, high-performance open-source frameworks across deep learning, federated optimization, graph processing, differential privacy, and GPU-accelerated computing.
+
+The specific functional responsibilities of each technology are summarized below:
+\begin{enumerate}
+    \item \textbf{RAPIDS cuDF and cuML:} GPU-accelerated data manipulation libraries providing drop-in GPU acceleration for tabular operations. cuDF executes transaction feature extraction, normalization, and relational edge construction in GPU memory.
+    \item \textbf{PyTorch Geometric (PyG):} A specialized graph neural network library built on PyTorch. PyG provides sparse message-passing primitives and GPU-optimized implementations of graph attention convolutions (\texttt{GATConv}).
+    \item \textbf{FedProx Optimization Framework:} Formulates the localized proximal training objective, adding a quadratic proximal penalty to standard cross-entropy loss to stabilize optimization across non-IID bank distributions.
+    \item \textbf{Opacus (PyTorch Differential Privacy Engine):} Enables training PyTorch models with differential privacy guarantees, executing per-sample gradient clipping, Gaussian noise injection, and analytical RDP privacy accounting.
+    \item \textbf{Flower (\texttt{flwr}):} A flexible federated learning framework coordinating communication, round scheduling, and parameter exchange between the central server and client bank nodes.
+    \item \textbf{FLTrust Aggregation Protocol:} The server-side aggregation engine that computes directional cosine similarity trust scores and normalizes update magnitudes to resist adversarial model poisoning.
+    \item \textbf{Consortium Root Validation Dataset ($D_0$):} A small, curated reference dataset maintained at the central server to establish the trusted reference gradient direction.
+    \item \textbf{FastAPI REST Framework:} Powers the lightweight, high-throughput inference API in Stage~4, handling streaming transaction scoring requests from core banking switches.
+    \item \textbf{Fraud Decision Engine:} Implements the dual-threshold policy logic that maps continuous fraud probability scores into operational containment actions and monitoring queues.
+    \item \textbf{PostgreSQL and TimescaleDB:} Provides the append-only, structured storage engine for the Fraud Inference Archive, persisting scoring decisions and feature hashes for auditability.
+    \item \textbf{Alert Notification System:} Executes automated multi-channel alert dispatching (webhook integration, dashboard events) upon detection of critical fraud risks.
+\end{enumerate}
+
+\section{Algorithms and Models Used}
+\label{sec:algorithms_models}
+
+This section details the formal mathematical formulations governing the core algorithmic components of \shorttitle.
+
+\subsection{Graph Attention Network (FraudGAT) Mathematical Formulation}
+\label{subsec:gat_formulation}
+The local FraudGAT architecture comprises three sequential graph attention layers. Let $h_i^{(l)} \in \mathbb{R}^{F_l}$ denote the hidden representation of transaction node $v_i$ at layer $l$, where $h_i^{(0)} = x_i \in \mathbb{R}^{48}$ is the input feature vector. 
+
+For each attention head $k \in \{1, \dots, K\}$, a parameterized linear transformation $W^{(l), k} \in \mathbb{R}^{F_{l+1} \times F_l}$ projects node representations. The unnormalized attention score $e_{ij}^{(l), k}$ between node $v_i$ and neighbor $v_j \in \mathcal{N}_i$ is computed via attention vector $a^{(l), k} \in \mathbb{R}^{2 F_{l+1}}$:
+\begin{equation}
+e_{ij}^{(l), k} = \text{LeakyReLU}\left(a^{(l), k T} \left[W^{(l), k} h_i^{(l)} \,\Big\|\, W^{(l), k} h_j^{(l)}\right]\right)
+\label{eq:gat_attention_raw}
+\end{equation}
+where $\|$ denotes concatenation and the LeakyReLU non-linearity has a negative slope of $\alpha = 0.2$.
+
+Attention coefficients are normalized across all neighbors using softmax:
+\begin{equation}
+\alpha_{ij}^{(l), k} = \frac{\exp\left(e_{ij}^{(l), k}\right)}{\sum_{m \in \mathcal{N}_i} \exp\left(e_{im}^{(l), k}\right)}
+\label{eq:gat_softmax}
+\end{equation}
+
+For intermediate layers ($l \in \{1, 2\}$), the output representations from the $K=4$ independent heads are concatenated:
+\begin{equation}
+h_i^{(l+1)} = \Big\|_{k=1}^K \sigma\left(\sum_{j \in \mathcal{N}_i} \alpha_{ij}^{(l), k} W^{(l), k} h_j^{(l)}\right)
+\label{eq:gat_concat}
+\end{equation}
+
+where $\sigma(\cdot)$ denotes the Exponential Linear Unit (ELU) activation function.
+
+For the final output layer ($l=3$), multi-head concatenation is replaced by averaging, and a sigmoid activation yields the final transaction fraud probability:
+\begin{equation}
+\hat{y}_i = \sigma\left(\frac{1}{K} \sum_{k=1}^K \sum_{j \in \mathcal{N}_i} \alpha_{ij}^{(3), k} W^{(3), k} h_j^{(3)}\right) \in [0, 1]
+\label{eq:gat_output}
+\end{equation}
+
+\subsection{FedProx Optimization Formulation}
+\label{subsec:fedprox_formulation}
+At each client bank node $k$, the local model weights $w_k$ are optimized by minimizing the regularized FedProx objective function:
+\begin{equation}
+\min_{w_k} h_k(w_k; w^t) = \mathcal{L}_{\text{CE}}(w_k; \mathcal{G}_k) + \frac{\mu}{2} \|w_k - w^t\|_2^2
+\label{eq:fedprox_obj}
+\end{equation}
+where $w^t$ is the current global parameter vector broadcast from the central server, $\mu > 0$ is the proximal penalty coefficient, and $\mathcal{L}_{\text{CE}}$ is the class-weighted cross-entropy loss addressing financial class imbalance:
+\begin{equation}
+\mathcal{L}_{\text{CE}}(w_k; \mathcal{G}_k) = -\frac{1}{|\mathcal{V}_k|} \sum_{i \in \mathcal{V}_k} \left[\lambda_{\text{fraud}} y_i \log(\hat{y}_i) + (1 - y_i) \log(1 - \hat{y}_i)\right]
+\label{eq:class_weighted_loss}
+\end{equation}
+where $\lambda_{\text{fraud}} \approx 1/0.035 \approx 28$ is derived from the approximate 3.5\% fraud prevalence in the training distribution.
+
+\subsection{Differential Privacy Formulation (DP-SGD via Opacus)}
+\label{subsec:dp_formulation}
+During local optimization, client bank $k$ provides $(\epsilon, \delta)$-differential privacy by perturbing gradient updates. For a sampled mini-batch $\mathcal{B} \subset \mathcal{V}_k$, the per-sample gradient for transaction node $i$ is evaluated:
+\begin{equation}
+g_i(w) = \nabla_{w} \left[\mathcal{L}_{\text{CE}}(w; v_i) + \frac{\mu}{2} \|w - w^t\|_2^2\right]
+\end{equation}
+
+Each individual gradient is clipped to a predefined maximum $L_2$-norm threshold $C$:
+\begin{equation}
+\bar{g}_i(w) = g_i(w) \cdot \min\left(1, \frac{C}{\|g_i(w)\|_2}\right)
+\label{eq:dp_clipping}
+\end{equation}
+
+The private batch update is formed by summing clipped gradients, adding zero-mean spherical Gaussian noise calibrated to noise scale $\sigma$, and dividing by batch size $|\mathcal{B}|$:
+\begin{equation}
+\tilde{g}(w) = \frac{1}{|\mathcal{B}|} \left(\sum_{i \in \mathcal{B}} \bar{g}_i(w) + \mathcal{N}\left(0, \sigma^2 C^2 I\right)\right)
+\label{eq:dp_noise}
+\end{equation}
+
+Local parameters are updated via stochastic descent: $w \leftarrow w - \eta_l \tilde{g}(w)$, where $\eta_l$ is the local client learning rate.
+
+\subsection{FLTrust Byzantine-Robust Aggregation Formulation}
+\label{subsec:fltrust_formulation}
+At round $t$, the central server receives private update vectors $\{\Delta w_1^t, \dots, \Delta w_K^t\}$ from the $K$ banks, where $\Delta w_k^t = w_k^t - w^t$. Using its clean root dataset $D_0$, the server calculates its reference update vector:
+\begin{equation}
+g_0^t = w_0^{t, E} - w^t
+\label{eq:server_ref_update}
+\end{equation}
+where $w_0^{t, E}$ represents the server model parameters obtained after training the global model $w^t$ locally on $D_0$.
+
+For each client update $g_k^t = \Delta w_k^t$, the server computes its directional trust score $TS_k^t$ using ReLU-clipped cosine similarity:
+\begin{equation}
+TS_k^t = \text{ReLU}\left(\frac{\langle g_k^t, g_0^t \rangle}{\|g_k^t\|_2 \cdot \|g_0^t\|_2}\right) = \max\left(0, \frac{\langle g_k^t, g_0^t \rangle}{\|g_k^t\|_2 \cdot \|g_0^t\|_2}\right)
+\label{eq:fltrust_score}
+\end{equation}
+
+Each client update is normalized to project it onto the hypersphere with radius equal to the norm of the server update:
+\begin{equation}
+\tilde{g}_k^t = g_k^t \cdot \frac{\|g_0^t\|_2}{\|g_k^t\|_2}
+\label{eq:fltrust_norm}
+\end{equation}
+
+The robust global model update is computed as the trust-weighted sum:
+\begin{equation}
+g^t = \frac{1}{\sum_{k=1}^K TS_k^t + \epsilon_0} \sum_{k=1}^K TS_k^t \cdot \tilde{g}_k^t
+\label{eq:fltrust_agg}
+\end{equation}
+where $\epsilon_0 = 10^{-9}$ prevents division by zero if all clients receive zero trust. The new global model parameters are updated via $w^{t+1} = w^t + \eta_g g^t$, where $\eta_g$ is the global server learning rate (typically set to 1.0). The end-to-end execution of a complete federated round integrating these four algorithmic formulations is detailed step by step in Section~\ref{subsec:cross_stage}.
+
+\section{Chapter Summary}
+\label{sec:ch3_summary}
+
+This chapter detailed the end-to-end architectural formulation and mathematical foundations of the \shorttitle\ framework. The system architecture is guided by five foundational design goals: provable data privacy, Byzantine and poisoning resilience, convergence stability under statistical heterogeneity, modularity and extensibility, and operational explainability. Across four coordinated stages, the framework establishes a complete operational pipeline: Stage~1 (Section~\ref{subsec:stage1}) constructs sovereign local relational subgraphs from IEEE-CIS transaction streams using GPU-accelerated cuDF preprocessing; Stage~2 (Section~\ref{subsec:stage2}) trains a client-side three-layer, four-head FraudGAT locally using the FedProx proximal objective to stabilize non-IID drift and injects calibrated Opacus DP-SGD Gaussian noise for record-level differential privacy; Stage~3 (Section~\ref{subsec:stage3}) executes the server-side FLTrust protocol to evaluate directional cosine trust scores and compute trust-weighted robust aggregations; and Stage~4 (Section~\ref{subsec:stage4}) deploys the global model into an autonomous Fraud Inference Agent that evaluates live payment streams, executing automated policy containment (blocking accounts or raising alerts) or routing transactions to monitoring queues, with every scoring decision persisted to an immutable audit archive.
+
+The architecture enforces strict trust boundaries (Section~\ref{subsec:cross_stage}), ensuring that raw transactions and private graph topologies remain confined to each sovereign banking silo, while only differentially private parameter updates are transmitted over encrypted TLS channels. The system synthesizes an open-source technology stack (Section~\ref{sec:tools_tech}) encompassing RAPIDS cuDF, PyTorch Geometric, FedProx, Opacus, Flower, and FastAPI, grounded in the rigorous mathematical formulations for graph attention convolutions, proximal loss regularization, differential privacy gradient perturbation, and trust-bootstrapped aggregation specified in Section~\ref{sec:algorithms_models}. Having established the complete architectural and mathematical design, Chapter~\ref{ch:conclusion} concludes the Phase~1 report and details the experimental roadmap for Phase~2.
+
+\newpage
