@@ -165,13 +165,14 @@ def test_real_graph_v1_strict_causality_and_integrity() -> None:
 
 
 def test_sampler_and_gat_isolated_node_non_nan() -> None:
-    """Verify 3-hop [10, 5, 3] sampler pulls strictly <= target time and isolated nodes produce finite logits."""
+    """Verify 3-hop [10, 5, 3] sampler pulls no node later than an early seed and keeps isolated nodes finite."""
     import torch
     from src.model import CausalGAT
     from src.sampler import CausalNeighborSampler
 
     meta, raw = _make_synthetic_graph_inputs()
     g = build_causal_graph(meta, raw, max_train_device_share=1.0)
+    dts = meta["TransactionDT"].to_numpy()
     n = len(meta)
 
     nbr_t = torch.from_numpy(g.nbr).long()
@@ -180,23 +181,182 @@ def test_sampler_and_gat_isolated_node_non_nan() -> None:
     dt_t = torch.from_numpy(g.log_dt).float()
 
     sampler = CausalNeighborSampler(nbr_t, et_t, mk_t, dt_t, fanouts=(10, 5, 3))
-    # Node 3 is completely isolated; node 11 is the latest node.
-    seeds = torch.tensor([3, 11], dtype=torch.long)
-    in_nodes, blocks = sampler.sample_blocks(seeds)
 
-    assert len(blocks) == 3
-    assert blocks[0].local_nbr.shape[1] == 4   # 1 self + fanout 3
-    assert blocks[1].local_nbr.shape[1] == 6   # 1 self + fanout 5
-    assert blocks[2].local_nbr.shape[1] == 11  # 1 self + fanout 10
-    # Every input node sampled for node 3 and 11 must be <= max seed timestamp (350).
-    assert int(in_nodes.max()) <= 11
+    # Isolated node 3 (dt=180): must sample only itself.
+    iso_seed = torch.tensor([3], dtype=torch.long)
+    in_iso, blocks_iso = sampler.sample_blocks(iso_seed)
+    assert torch.equal(in_iso, iso_seed)
+    assert len(blocks_iso) == 3
+
+    # Early non-isolated node 4 (dt=200 < max dt=350, future nodes 5..11 follow):
+    # must pull >1 input node and NEVER sample any node later than node 4.
+    early_idx = 4
+    early_seed = torch.tensor([early_idx], dtype=torch.long)
+    in_early, blocks_early = sampler.sample_blocks(early_seed)
+    assert len(blocks_early) == 3
+    assert blocks_early[0].local_nbr.shape[1] == 4   # 1 self + fanout 3
+    assert blocks_early[1].local_nbr.shape[1] == 6   # 1 self + fanout 5
+    assert blocks_early[2].local_nbr.shape[1] == 11  # 1 self + fanout 10
+
+    in_early_np = in_early.numpy()
+    assert len(in_early_np) > 1, "Expected early connected seed to sample at least one prior neighbor"
+    assert np.all(dts[in_early_np] <= dts[early_idx]), "Sampler pulled a node later than the seed timestamp"
+    non_seed = in_early_np[in_early_np != early_idx]
+    assert len(non_seed) >= 1
+    assert np.all(dts[non_seed] < dts[early_idx])
 
     torch.manual_seed(42)
     x_num = torch.randn(n, 8, dtype=torch.float32)
     x_cat = torch.zeros(n, 2, dtype=torch.long)
     model = CausalGAT(num_features=8, vocab_sizes=[5, 5], d_model=128, n_layers=3, n_heads=4, dropout=0.3)
     model.eval()
-    logits = model(x_num[in_nodes], x_cat[in_nodes], blocks)
-    assert logits.shape == (2,)
-    assert torch.isfinite(logits).all()
+    with torch.no_grad():
+        logits_iso = model(x_num[in_iso], x_cat[in_iso], blocks_iso)
+        logits_early = model(x_num[in_early], x_cat[in_early], blocks_early)
+    assert logits_iso.shape == (1,) and torch.isfinite(logits_iso).all()
+    assert logits_early.shape == (1,) and torch.isfinite(logits_early).all()
+
+
+def test_gat_model_level_causality_future_features() -> None:
+    """Changing numeric/categorical features of rows > t must leave GAT logits (eval mode) <= t identical."""
+    import torch
+    from src.model import CausalGAT
+    from src.sampler import CausalNeighborSampler
+
+    meta, raw = _make_synthetic_graph_inputs()
+    g = build_causal_graph(meta, raw, max_train_device_share=1.0)
+    dts = meta["TransactionDT"].to_numpy()
+    n = len(meta)
+    cutoff_t = 200
+    past_seeds = torch.from_numpy(np.flatnonzero(dts <= cutoff_t)).long()
+    future_mask = torch.from_numpy(dts > cutoff_t)
+    assert future_mask.any() and len(past_seeds) >= 5
+
+    sampler = CausalNeighborSampler(
+        torch.from_numpy(g.nbr).long(),
+        torch.from_numpy(g.etype).long(),
+        torch.from_numpy(g.mask).bool(),
+        torch.from_numpy(g.log_dt).float(),
+        fanouts=(10, 5, 3),
+    )
+
+    torch.manual_seed(42)
+    x_num = torch.randn(n, 8, dtype=torch.float32)
+    x_cat = torch.randint(0, 5, (n, 2), dtype=torch.long)
+    model = CausalGAT(num_features=8, vocab_sizes=[5, 5], d_model=128, n_layers=3, n_heads=4, dropout=0.3)
+    model.eval()
+
+    with torch.no_grad():
+        in_orig, blocks_orig = sampler.sample_blocks(past_seeds)
+        assert np.all(dts[in_orig.numpy()] <= cutoff_t)
+        logits_orig = model(x_num[in_orig], x_cat[in_orig], blocks_orig)
+
+        # Corrupt ALL features of rows strictly after cutoff_t.
+        x_num_fut = x_num.clone()
+        x_cat_fut = x_cat.clone()
+        x_num_fut[future_mask] = x_num_fut[future_mask] * -10.0 + 999.0
+        x_cat_fut[future_mask] = (x_cat_fut[future_mask] + 2) % 5
+
+        in_mut, blocks_mut = sampler.sample_blocks(past_seeds)
+        logits_mut = model(x_num_fut[in_mut], x_cat_fut[in_mut], blocks_mut)
+
+        # Negative control: mutating past seeds themselves MUST alter logits.
+        x_num_past = x_num.clone()
+        x_num_past[past_seeds] += 10.0
+        logits_past_mut = model(x_num_past[in_orig], x_cat[in_orig], blocks_orig)
+
+    assert torch.equal(in_orig, in_mut)
+    assert torch.equal(logits_orig, logits_mut)
+    assert not torch.equal(logits_orig, logits_past_mut)
+
+
+def test_real_graph_v1_sampler_and_gat_causality() -> None:
+    """On frozen v1 + graph_v1.npz, early sampler seeds and CausalGAT eval logits ignore rows > t."""
+    import json
+    import torch
+    from src.model import CausalGAT
+    from src.sampler import CausalNeighborSampler
+
+    proc_dir = Path("data/processed")
+    art_dir = Path("artifacts")
+    needed = [
+        proc_dir / "graph_v1.npz",
+        proc_dir / "meta.parquet",
+        proc_dir / "X_num.npy",
+        proc_dir / "X_cat.npy",
+        art_dir / "features.json",
+        art_dir / "vocab.json",
+    ]
+    if not all(p.exists() for p in needed):
+        pytest.skip("Frozen v1 / graph_v1 artifacts not present")
+
+    g = np.load(proc_dir / "graph_v1.npz")
+    meta = pd.read_parquet(proc_dir / "meta.parquet")
+    X_num = np.load(proc_dir / "X_num.npy")
+    X_cat = np.load(proc_dir / "X_cat.npy")
+    feat_info = json.loads((art_dir / "features.json").read_text(encoding="utf-8"))
+    vocab_info = json.loads((art_dir / "vocab.json").read_text(encoding="utf-8"))
+    vocab_sizes = [vocab_info["vocab_sizes"][c] for c in feat_info["cat_features"]]
+
+    dts = meta["TransactionDT"].to_numpy(dtype=np.int64)
+    # Pick a cutoff well before the end of train so hundreds of thousands of future rows follow.
+    cutoff_t = int(dts[150000])
+    past_connected = np.flatnonzero((dts <= cutoff_t) & g["mask"][:, 1])
+    assert len(past_connected) >= 64
+    seeds_np = past_connected[-64:]  # Latest 64 connected nodes <= cutoff_t (adjacent to future boundary)
+    seeds = torch.from_numpy(seeds_np).long()
+    future_mask = torch.from_numpy(dts > cutoff_t)
+    assert future_mask.sum() > 400000
+
+    sampler = CausalNeighborSampler(
+        torch.from_numpy(np.ascontiguousarray(g["nbr"], dtype=np.int64)),
+        torch.from_numpy(np.ascontiguousarray(g["etype"], dtype=np.int64)),
+        torch.from_numpy(np.ascontiguousarray(g["mask"], dtype=bool)),
+        torch.from_numpy(np.ascontiguousarray(g["log_dt"], dtype=np.float32)),
+        fanouts=(10, 5, 3),
+    )
+
+    torch.manual_seed(42)
+    gat = CausalGAT(
+        num_features=X_num.shape[1],
+        vocab_sizes=vocab_sizes,
+        d_model=128,
+        n_layers=3,
+        n_heads=4,
+        n_etypes=5,
+        dropout=0.3,
+    )
+    ckpt_path = art_dir / "checkpoints" / "gat_seed42.pt"
+    if ckpt_path.exists():
+        gat.load_state_dict(torch.load(ckpt_path, map_location="cpu", weights_only=True))
+    gat.eval()
+
+    x_num_t = torch.from_numpy(np.ascontiguousarray(X_num, dtype=np.float32))
+    x_cat_t = torch.from_numpy(np.ascontiguousarray(X_cat, dtype=np.int64))
+
+    with torch.no_grad():
+        in_nodes, blocks = sampler.sample_blocks(seeds)
+        in_np = in_nodes.numpy()
+        assert len(in_np) > len(seeds_np), "Expected multi-hop sampling to pull prior neighbors"
+        assert np.all(dts[in_np] <= cutoff_t), "Sampler pulled real graph_v1 node later than cutoff_t"
+        logits_orig = gat(x_num_t[in_nodes], x_cat_t[in_nodes], blocks)
+
+        # Corrupt ALL features of future rows (> cutoff_t).
+        x_num_mut = x_num_t.clone()
+        x_cat_mut = x_cat_t.clone()
+        x_num_mut[future_mask] = 999.0
+        x_cat_mut[future_mask] = 1
+        in_nodes_mut, blocks_mut = sampler.sample_blocks(seeds)
+        logits_mut = gat(x_num_mut[in_nodes_mut], x_cat_mut[in_nodes_mut], blocks_mut)
+
+        # Negative control: altering target nodes themselves changes logits.
+        x_num_past = x_num_t.clone()
+        x_num_past[seeds] += 5.0
+        logits_past_mut = gat(x_num_past[in_nodes], x_cat_t[in_nodes], blocks)
+
+    assert torch.isfinite(logits_orig).all()
+    assert torch.equal(in_nodes, in_nodes_mut)
+    assert torch.equal(logits_orig, logits_mut)
+    assert not torch.equal(logits_orig, logits_past_mut)
+
 

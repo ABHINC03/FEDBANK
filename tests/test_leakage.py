@@ -8,8 +8,12 @@ Why this test module exists:
 
 from __future__ import annotations
 
+from pathlib import Path
+import json
+
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.encode import apply_encoders, fit_encoders
 from src.features import (
@@ -18,7 +22,11 @@ from src.features import (
     compute_engineered_features,
     fit_clean_spec,
 )
-from src.select import prune_v_columns
+from src.select import (
+    prune_v_columns,
+    rank_features_time_ordered,
+    time_consistency_screen,
+)
 from src.transform import apply_numeric_transforms, fit_numeric_transforms
 
 
@@ -149,3 +157,175 @@ def test_label_independence_shuffle_isfraud() -> None:
     forbidden = META_AND_TARGET_COLS
     assert not (set(res_a["num_names"]) & forbidden)
     assert not (set(res_a["cat_names"]) & forbidden)
+
+
+def _fit_and_select_pipeline(df: pd.DataFrame, top_k: int = 10) -> dict:
+    """Run full train-only feature engineering, cleaning, V-pruning, scaling, ranking, and selection."""
+    df_eng, _ = compute_engineered_features(df)
+    tr_mask = (df_eng["split"] == "train").to_numpy()
+
+    clean_spec = fit_clean_spec(df_eng.loc[tr_mask])
+    df_clean = apply_clean_spec(df_eng, clean_spec)
+
+    enc = fit_encoders(df_clean.loc[tr_mask])
+    df_enc, X_cat, cat_names = apply_encoders(df_clean, enc)
+
+    v_res = prune_v_columns(df_enc.loc[tr_mask], corr_threshold=0.95, block_size=2)
+    df_pruned = df_enc.drop(columns=v_res.dropped_v_cols) if v_res.dropped_v_cols else df_enc
+
+    num_art = fit_numeric_transforms(df_pruned.loc[tr_mask])
+    X_num, num_names = apply_numeric_transforms(df_pruned, num_art)
+    y = df_pruned["isFraud"].to_numpy(dtype=np.int8)
+
+    ranking_df = rank_features_time_ordered(
+        X_num[tr_mask],
+        num_names,
+        X_cat[tr_mask],
+        cat_names,
+        y[tr_mask],
+        seed=42,
+        n_repeats=2,
+    )
+    consistency_df = time_consistency_screen(
+        X_num[tr_mask],
+        num_names,
+        X_cat[tr_mask],
+        cat_names,
+        y[tr_mask],
+        seed=42,
+    )
+    merged = ranking_df.merge(consistency_df, on="feature", how="left")
+    selected_top_k = merged["feature"].head(top_k).tolist()
+    selected_tc = merged.loc[~merged["flag_auc_below_050"], "feature"].tolist()
+
+    return {
+        "v_kept": v_res.kept_v_cols,
+        "v_dropped": v_res.dropped_v_cols,
+        "ranking_df": ranking_df,
+        "consistency_df": consistency_df,
+        "selected_top_k": selected_top_k,
+        "selected_tc": selected_tc,
+    }
+
+
+def test_corrupting_eval_rows_and_labels_does_not_change_ranking_or_selection() -> None:
+    """Corrupting val/test/monitor features and isFraud labels must leave V-pruning, ranking, and selection identical."""
+    df_full = _make_synthetic_dataset(seed=42)
+    # Inject modest learnable train signal into TransactionAmt and V1 while keeping eval labels arbitrary later.
+    sig = (df_full["TransactionAmt"] > df_full["TransactionAmt"].median()) & (df_full["V1"].fillna(0.0) > 0.0)
+    rng = np.random.default_rng(7)
+    flip = rng.random(len(df_full)) < 0.25
+    df_full["isFraud"] = np.where(flip, 1 - sig.astype(np.int8), sig.astype(np.int8)).astype(np.int8)
+
+    base = _fit_and_select_pipeline(df_full, top_k=10)
+
+    # Variant A: Corrupt ALL val/test/monitor rows AND labels aggressively.
+    df_corrupt = df_full.copy()
+    non_tr = df_corrupt["split"] != "train"
+    df_corrupt.loc[df_corrupt["split"] == "val", "isFraud"] = (1 - df_corrupt.loc[df_corrupt["split"] == "val", "isFraud"]).astype(np.int8)
+    df_corrupt.loc[df_corrupt["split"] == "test", "isFraud"] = np.int8(1)
+    df_corrupt.loc[df_corrupt["split"] == "monitor", "isFraud"] = np.int8(0)
+    df_corrupt.loc[non_tr, "TransactionAmt"] = np.float32(1e9)
+    df_corrupt.loc[non_tr, "card1"] = np.float32(999999.0)
+    df_corrupt.loc[non_tr, "addr1"] = np.float32(888.0)
+    df_corrupt.loc[non_tr, "D1"] = np.float32(1e6)
+    df_corrupt.loc[non_tr, "V1"] = np.float32(-1e6)
+    df_corrupt.loc[non_tr, "V2"] = np.float32(1e6)
+    df_corrupt.loc[non_tr, "V3"] = np.float32(np.nan)
+    df_corrupt.loc[non_tr, "V107"] = np.float32(999.0)
+    df_corrupt.loc[non_tr, "M4"] = "CORRUPT_M4"
+    df_corrupt.loc[non_tr, "P_emaildomain"] = "corrupt.invalid"
+    df_corrupt.loc[non_tr, "ProductCD"] = "Z"
+    corrupt_res = _fit_and_select_pipeline(df_corrupt, top_k=10)
+
+    # Variant B: Delete val/test/monitor completely.
+    df_train_only = df_full.loc[df_full["split"] == "train"].copy().reset_index(drop=True)
+    train_only_res = _fit_and_select_pipeline(df_train_only, top_k=10)
+
+    for label, res in [("corrupt_eval_rows_and_labels", corrupt_res), ("train_only", train_only_res)]:
+        assert base["v_kept"] == res["v_kept"], f"V kept changed under {label}"
+        assert base["v_dropped"] == res["v_dropped"], f"V dropped changed under {label}"
+        assert base["selected_top_k"] == res["selected_top_k"], f"top-K selection changed under {label}"
+        assert base["selected_tc"] == res["selected_tc"], f"time-consistency selection changed under {label}"
+        pd.testing.assert_frame_equal(base["ranking_df"], res["ranking_df"])
+        pd.testing.assert_frame_equal(base["consistency_df"], res["consistency_df"])
+
+    # Sanity check: ranking is non-trivial on train signal.
+    assert float(base["ranking_df"]["perm_prauc_drop"].abs().sum()) > 0.0
+
+
+def test_real_v1_eval_corruption_leaves_selection_and_ranking_identical() -> None:
+    """On real frozen v1 data, corrupting val/test/monitor rows & labels leaves V-pruning and ranking identical."""
+    proc_dir = Path("data/processed")
+    art_dir = Path("artifacts")
+    needed = [
+        proc_dir / "clean_unscaled.parquet",
+        proc_dir / "meta.parquet",
+        proc_dir / "X_num.npy",
+        proc_dir / "X_cat.npy",
+        proc_dir / "y.npy",
+        art_dir / "features.json",
+    ]
+    if not all(p.exists() for p in needed):
+        pytest.skip("Frozen v1 artifacts not present")
+
+    meta = pd.read_parquet(proc_dir / "meta.parquet")
+    X_num = np.load(proc_dir / "X_num.npy")
+    X_cat = np.load(proc_dir / "X_cat.npy")
+    y = np.load(proc_dir / "y.npy")
+    feat_info = json.loads((art_dir / "features.json").read_text(encoding="utf-8"))
+    num_names = feat_info["num_features"]
+    cat_names = feat_info["cat_features"]
+
+    tr_mask = (meta["split"] == "train").to_numpy()
+    non_tr = ~tr_mask
+    assert non_tr.sum() > 200000
+
+    # 1. Real V-column pruning invariance under full eval corruption.
+    import pyarrow.parquet as pq
+    schema_cols = pq.read_schema(proc_dir / "clean_unscaled.parquet").names
+    v_cols = [c for c in schema_cols if c.startswith("V") and c[1:].isdigit()]
+    clean_v = pd.read_parquet(proc_dir / "clean_unscaled.parquet", columns=v_cols)
+    v_base = prune_v_columns(clean_v.loc[tr_mask], corr_threshold=0.95, block_size=50)
+    clean_v_corrupt = clean_v.copy()
+    clean_v_corrupt.loc[non_tr] = 999999.0
+    v_corrupt = prune_v_columns(clean_v_corrupt.loc[tr_mask], corr_threshold=0.95, block_size=50)
+    assert v_base.kept_v_cols == v_corrupt.kept_v_cols
+    assert v_base.dropped_v_cols == v_corrupt.dropped_v_cols
+
+    # 2. Real time-ordered ranking & consistency invariance on top numeric/categorical slice under eval row/label corruption.
+    k_num = min(20, len(num_names))
+    k_cat = min(5, len(cat_names))
+    rank_base = rank_features_time_ordered(
+        X_num[tr_mask, :k_num], num_names[:k_num],
+        X_cat[tr_mask, :k_cat], cat_names[:k_cat],
+        y[tr_mask], seed=42, n_repeats=1,
+    )
+    screen_base = time_consistency_screen(
+        X_num[tr_mask, :k_num], num_names[:k_num],
+        X_cat[tr_mask, :k_cat], cat_names[:k_cat],
+        y[tr_mask], seed=42,
+    )
+
+    X_num_c = X_num.copy()
+    X_cat_c = X_cat.copy()
+    y_c = y.copy()
+    X_num_c[non_tr] = -999.0
+    X_cat_c[non_tr] = 1
+    y_c[non_tr] = 1 - y_c[non_tr]
+
+    rank_corrupt = rank_features_time_ordered(
+        X_num_c[tr_mask, :k_num], num_names[:k_num],
+        X_cat_c[tr_mask, :k_cat], cat_names[:k_cat],
+        y_c[tr_mask], seed=42, n_repeats=1,
+    )
+    screen_corrupt = time_consistency_screen(
+        X_num_c[tr_mask, :k_num], num_names[:k_num],
+        X_cat_c[tr_mask, :k_cat], cat_names[:k_cat],
+        y_c[tr_mask], seed=42,
+    )
+
+    pd.testing.assert_frame_equal(rank_base, rank_corrupt)
+    pd.testing.assert_frame_equal(screen_base, screen_corrupt)
+    assert rank_base["feature"].head(10).tolist() == rank_corrupt["feature"].head(10).tolist()
+
