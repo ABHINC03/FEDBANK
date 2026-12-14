@@ -1,0 +1,32 @@
+{
+  "X_num.npy": {
+    "frozen_sha256": "9584a9aef3a861935b16d25812db4fe7d523046134d1f89e2dfdf7bd5b5c20e3",
+    "regen_sha256": "9584a9aef3a861935b16d25812db4fe7d523046134d1f89e2dfdf7bd5b5c20e3",
+    "identical": true
+  },
+  "X_cat.npy": {
+    "frozen_sha256": "7ff9e94741dd7a79c60583fc862c3a6531741cebb27394b29b67ef263e758d91",
+    "regen_sha256": "7ff9e94741dd7a79c60583fc862c3a6531741cebb27394b29b67ef263e758d91",
+    "identical": true
+  },
+  "y.npy": {
+    "frozen_sha256": "a9f60eb78d0ac386e5cb2ac4daaaabfaab40e64dac67aeb4ebaeca1bb11a78b5",
+    "regen_sha256": "a9f60eb78d0ac386e5cb2ac4daaaabfaab40e64dac67aeb4ebaeca1bb11a78b5",
+    "identical": true
+  },
+  "transforms.json": {
+    "frozen_sha256": "d002f3d9e0ec742f9cb8bcdebe046adec199761e3b6529860c5483972032d031",
+    "regen_sha256": "d002f3d9e0ec742f9cb8bcdebe046adec199761e3b6529860c5483972032d031",
+    "identical": true
+  },
+  "vocab.json": {
+    "frozen_sha256": "e0916c374e00fa3ba39984bab98287a8dc70a24993fbbba7bde57e3c4412ab7c",
+    "regen_sha256": "e0916c374e00fa3ba39984bab98287a8dc70a24993fbbba7bde57e3c4412ab7c",
+    "identical": true
+  },
+  "features.json": {
+    "frozen_sha256": "cd49f8f4ca1376c0de9c74e6eb0fa88e4f8810fadc6ec051575276f9b85745e9",
+    "regen_sha256": "cd49f8f4ca1376c0de9c74e6eb0fa88e4f8810fadc6ec051575276f9b85745e9",
+    "identical": true
+  }
+}

@@ -1,0 +1,45 @@
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={rectangle, draw=blue!80, fill=white, rounded corners=4pt, thick, minimum height=1.05cm, text width=2.2cm, align=center, inner sep=2pt},
+    tierbox/.style={rectangle, draw=blue!70, fill=blue!8, rounded corners=6pt, thick, inner ysep=4mm, inner xsep=4mm},
+    arr/.style={-{Latex[length=3mm]}, thick, draw=blue!80}
+]
+
+    % Row 1: Client Bank Tier (y = 3.2)
+    \node[box] (c1) at (0.0, 3.2) {RAPIDS cuDF\\{\scriptsize GPU Preprocessing}};
+    \node[box] (c2) at (2.9, 3.2) {PyTorch Geometric\\{\scriptsize GAT Relational}};
+    \node[box] (c3) at (5.8, 3.2) {FedProx Objective\\{\scriptsize Proximal Penalty}};
+    \node[box] (c4) at (8.7, 3.2) {Opacus DP-SGD\\{\scriptsize $(\epsilon, \delta)$-DP Engine}};
+    
+    \begin{scope}[on background layer]
+        \node[tierbox, fit=(c1) (c4)] (tier1) {};
+    \end{scope}
+    \node[anchor=south west, font=\scriptsize\bfseries, text=blue!80!black] at ($(tier1.north west)+(2mm, 1mm)$) {CLIENT BANK INFRASTRUCTURE TIER};
+
+    % Row 2: Server Tier (y = 1.6)
+    \node[box] (s1) at (0.0, 1.6) {Flower (\texttt{flwr})\\{\scriptsize Federated Engine}};
+    \node[box] (s2) at (2.9, 1.6) {FLTrust Protocol\\{\scriptsize Robust Aggregator}};
+    \node[box] (s3) at (5.8, 1.6) {Root Dataset ($D_0$)\\{\scriptsize Reference Update}};
+    \node[box, draw=gray!40, fill=gray!5, text=gray!60] (s4) at (8.7, 1.6) {Consortium TLS\\{\scriptsize Encrypted Channel}};
+
+    \begin{scope}[on background layer]
+        \node[tierbox, fit=(s1) (s4)] (tier2) {};
+    \end{scope}
+    \node[anchor=south west, font=\scriptsize\bfseries, text=blue!80!black] at ($(tier2.north west)+(2mm, 1mm)$) {SECURE FEDERATED SERVER TIER};
+
+    % Row 3: Inference Tier (y = 0.0)
+    \node[box] (i1) at (0.0, 0.0) {FastAPI Engine\\{\scriptsize RESTful API}};
+    \node[box] (i2) at (2.9, 0.0) {Decision Engine\\{\scriptsize Dual Threshold}};
+    \node[box] (i3) at (5.8, 0.0) {PostgreSQL / TS\\{\scriptsize Audit Log Store}};
+    \node[box] (i4) at (8.7, 0.0) {Notification Engine\\{\scriptsize Multi-Channel Alerts}};
+
+    \begin{scope}[on background layer]
+        \node[tierbox, fit=(i1) (i4)] (tier3) {};
+    \end{scope}
+    \node[anchor=south west, font=\scriptsize\bfseries, text=blue!80!black] at ($(tier3.north west)+(2mm, 1mm)$) {INFERENCE \& AUDIT INFRASTRUCTURE TIER};
+
+    % Connecting Arrows between tiers
+    \draw[arr] (tier1.south) -- (tier2.north);
+    \draw[arr] (tier2.south) -- (tier3.north);
+
+\end{tikzpicture}

@@ -1,0 +1,73 @@
+\documentclass[12pt,a4paper]{report}
+
+\input{preamble.tex}
+
+\begin{document}
+
+\pagestyle{empty}
+
+% 1. Outer Cover Page
+\input{frontmatter/titlepage.tex}
+
+% 2. Inner Title Page
+\input{frontmatter/titlepage.tex}
+
+% 3. Certificate
+\input{frontmatter/certificate.tex}
+
+% 4. Declaration
+\input{frontmatter/declaration.tex}
+
+% Roman numerals for Front Matter (Abstract to Abbreviations)
+\clearpage
+\pagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% 5. Abstract
+\input{frontmatter/abstract.tex}
+
+% 6. Acknowledgement
+\input{frontmatter/acknowledgement.tex}
+
+% 7. Contents
+\tableofcontents
+\clearpage
+
+% 8. List of Figures
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\clearpage
+
+% 9. List of Tables
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\clearpage
+
+% 10. List of Abbreviations
+\input{frontmatter/abbreviations.tex}
+
+% Arabic numerals for Main Body (restarts at 1)
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Chapter 1: Introduction
+\input{chapters/ch1_introduction.tex}
+
+% Chapter 2: Literature Review
+\input{chapters/ch2_literature_review.tex}
+
+% Chapter 3: System Design
+\input{chapters/ch3_system_design.tex}
+
+% Chapter 4: Conclusion
+\input{chapters/ch4_conclusion.tex}
+
+% References
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

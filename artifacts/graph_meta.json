@@ -1,0 +1,57 @@
+{
+  "active_types": [
+    0,
+    1,
+    3
+  ],
+  "train_stats": {
+    "n_train_nodes": 273000,
+    "train_base_fraud_rate": 0.0333003663003663,
+    "total_entity_edges": 2017896,
+    "mean_in_degree": 7.39156043956044,
+    "p95_in_degree": 18.0,
+    "isolated_node_share": 0.21193406593406594,
+    "overall_edge_homophily": 0.9743866879165229,
+    "overall_p_src_fraud_given_dst_fraud": 0.5324747650539505,
+    "overall_fraud_lift_vs_base": 15.990057293997195,
+    "blocked_device_keys_count": 2,
+    "blocked_device_keys": [
+      "Windows|chrome 63.0|1920x1080",
+      "iOS Device|mobile safari 11.0|1334x750"
+    ],
+    "per_type": {
+      "uid": {
+        "type_id": 0,
+        "edges": 479868,
+        "nodes_with_edge_share": 0.4818571428571429,
+        "edge_homophily": 0.9889490443205214,
+        "p_src_fraud_given_dst_fraud": 0.843041808642977,
+        "fraud_lift_vs_base": 25.316292350625094
+      },
+      "card1_addr1": {
+        "type_id": 1,
+        "edges": 951566,
+        "nodes_with_edge_share": 0.7880659340659341,
+        "edge_homophily": 0.9684152229062408,
+        "p_src_fraud_given_dst_fraud": 0.3443905758271668,
+        "fraud_lift_vs_base": 10.341945572634094
+      },
+      "device_id31_id33": {
+        "type_id": 2,
+        "edges": 0,
+        "nodes_with_edge_share": 0.0,
+        "edge_homophily": null,
+        "p_src_fraud_given_dst_fraud": null,
+        "fraud_lift_vs_base": null
+      },
+      "pemail_addr1_card1": {
+        "type_id": 3,
+        "edges": 586462,
+        "nodes_with_edge_share": 0.5491611721611721,
+        "edge_homophily": 0.9721601740607234,
+        "p_src_fraud_given_dst_fraud": 0.4471113411399366,
+        "fraud_lift_vs_base": 13.426619308239214
+      }
+    }
+  }
+}

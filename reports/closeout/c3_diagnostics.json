@@ -1,0 +1,14 @@
+{
+  "c3_1": {
+    "m3_vs_v1_num_features_identical": true,
+    "m3_vs_v1_cat_features_identical": true,
+    "m3_vs_v1_trainval_sha256_identical": true,
+    "m3_tv_sha256": "24ebff4ce51beb71ee9ef04de79b195980bce416fc439dfbd85d6a446dc83423",
+    "v1_tv_sha256": "24ebff4ce51beb71ee9ef04de79b195980bce416fc439dfbd85d6a446dc83423",
+    "m5_best_iterations": [
+      809,
+      788,
+      592
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+    font=\small,
+    proc/.style={rectangle, draw=blue!80, fill=white, rounded corners=4pt, thick, minimum height=1.15cm, text width=2.3cm, align=center, inner sep=2pt},
+    outbox/.style={rectangle, draw=gray!70, fill=gray!15, rounded corners=4pt, thick, minimum height=1.15cm, text width=2.3cm, align=center, inner sep=2pt},
+    arr/.style={-{Latex[length=3mm]}, thick, draw=blue!80}
+]
+
+    % 4 Process Nodes
+    \node[proc] (gat) at (0, 0) {\textbf{Local FraudGAT}\\{\footnotesize(3 Layers, 4 Heads)}};
+    \node[proc] (fedprox) at (3.2, 0) {\textbf{FedProx Objective}\\{\footnotesize Loss $+\frac{\mu}{2}\|w-w^t\|^2$}};
+    \node[proc] (dp) at (6.4, 0) {\textbf{Differential Privacy}\\{\footnotesize(Opacus DP-SGD)}};
+    \node[outbox] (update) at (9.6, 0) {\textbf{Model Update}\\{\footnotesize$\Delta w_k^t = w_k^{t,E} - w^t$}};
+
+    % Forward Arrows
+    \draw[arr] (gat) -- node[above=2pt, font=\scriptsize\bfseries] {Forward} (fedprox);
+    \draw[arr] (fedprox) -- node[above=2pt, font=\scriptsize\bfseries] {Gradients} (dp);
+    \draw[arr] (dp) -- node[above=2pt, font=\scriptsize\bfseries] {Perturb} (update);
+
+    % Feedback Loop running cleanly BELOW the boxes
+    \draw[arr, dashed, draw=green!60!black] (update.south) -- ++(0, -6mm) -| node[pos=0.25, below=1pt, font=\scriptsize\bfseries, text=green!60!black] {Server Global Parameter Broadcast ($w^t$)} (gat.south);
+
+    % Container Box with title placed strictly ABOVE
+    \begin{scope}[on background layer]
+        \node[draw=blue!70, fill=blue!5, rounded corners=8pt, dashed, thick, inner ysep=7mm, inner xsep=5mm, fit=(gat) (update)] (container) {};
+    \end{scope}
+    \node[anchor=south west, font=\footnotesize\bfseries\itshape, text=blue!80!black] at ($(container.north west)+(3mm, 2mm)$) {Stage 2: Client Bank Training Pipeline};
+
+\end{tikzpicture}

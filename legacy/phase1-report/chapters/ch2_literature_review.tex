@@ -1,0 +1,206 @@
+\chapter{Literature Review}
+\label{ch:lit_review}
+
+This chapter conducts a systematic review of foundational and contemporary literature governing the domains of federated learning, graph neural networks, financial fraud detection, adversarial robustness, and differential privacy. The review investigates ten pivotal research contributions spanning from 2016 to 2025, evaluating their theoretical formulations, empirical methodologies, strengths, and inherent limitations. Each reviewed work is scrutinized under a standardized five-part analytical framework (Overview, Methodology, Advantages, Limitations, and Relevance to Current Project). Following the individual evaluations, a comprehensive research gap identification is presented in Section~\ref{sec:gap_analysis}, featuring a multi-dimensional comparative synthesis table and an explicit delineation of how the proposed \shorttitle\ framework addresses existing architectural limitations.
+
+\section{Robustness of Graph Neural Networks to Data Drift in Financial Transactions}
+\label{sec:menezes2025}
+
+\textbf{Overview:} Menezes and Filho~\cite{menezes2025robustness} investigate the critical challenge of natural temporal data drift in graph-based financial fraud detection. The authors recognize that while Graph Neural Networks (GNNs) provide expressive relational representations of financial activities, real-world deployment is fundamentally challenged by the non-stationary nature of financial transactions, where adversarial fraud patterns evolve continuously over time.
+
+\textbf{Methodology:} The study conducts an empirical investigation using the large-scale, highly imbalanced IEEE-CIS fraud detection benchmark (comprising 590,540 transactions spanning 182 days with an approximate 3.5\% fraud prevalence). The authors construct a homogeneous transaction graph where each node represents an individual transaction, and relational edges are established via attribute matching across shared card profiles, device fingerprints, and temporal adjacency. The experimental setup enforces a strict chronological train/validation/test split. The authors evaluate three foundational GNN architectures---Graph Convolutional Networks (GCN), Graph Attention Networks (GAT), and Graph Sample and Aggregate (GraphSAGE)---monitoring their performance across 50 sequential, non-overlapping temporal evaluation windows using Area Under the Precision-Recall Curve (AUC-PR) and F2-Score.
+
+\textbf{Advantages:} The work establishes a systematic benchmark quantifying the performance degradation trajectory of foundational GNNs under unmitigated real-world data drift on the IEEE-CIS benchmark. By employing chronological evaluation windows rather than artificial random splits, it exposes the operational vulnerabilities of statically trained models.
+
+\textbf{Limitations:} The study evaluates only homogeneous transaction-to-transaction graphs, omitting explicit modeling of heterogeneous entities (such as distinct card, user, terminal, and IP nodes). Crucially, the investigation is conducted entirely within a centralized computational silo, without addressing multi-institutional cross-silo data privacy, federated distributed learning, or Byzantine adversarial manipulation.
+
+\textbf{Relevance to Current Project:} This paper provides direct empirical grounding for our transaction preprocessing and graph construction methodology on the IEEE-CIS dataset. It underscores the vital necessity of designing adaptive graph architectures and continuous model updating protocols to prevent drift-induced performance collapse.
+
+\section{Communication-Efficient Learning from Decentralized Data (FedAvg)}
+\label{sec:mcmahan2017}
+
+\textbf{Overview:} McMahan et al.~\cite{mcmahan2017communication} introduced the foundational paradigm of Federated Learning (FL) to decouple deep neural network training from the requirement of centralizing raw training data on remote server infrastructures.
+
+\textbf{Methodology:} The authors proposed the FederatedAveraging (\textbf{FedAvg}) algorithm, which operates iteratively across decentralized client devices. In each communication round, the coordinating server selects a random fraction of participating clients and broadcasts the current global model state. Each selected client executes multiple local epochs of Stochastic Gradient Descent (SGD) on its private local training dataset. Clients then transmit their resulting parameter updates back to the server, which computes an updated global model via a weighted average proportional to the size of each client's local dataset. The algorithm was empirically evaluated across multi-layer perceptrons, convolutional neural networks, and recurrent neural networks using MNIST, synthetic federated distributions, CIFAR-10, and the Shakespeare literary corpus.
+
+\textbf{Advantages:} FedAvg dramatically reduces the communication burden in distributed training, demonstrating a 10$\times$ to 100$\times$ reduction in required communication rounds compared to synchronized federated SGD. It empirically established that local multi-step stochastic gradient updates can converge effectively even over unbalanced and non-IID client data distributions.
+
+\textbf{Limitations:} FedAvg lacks formal convergence guarantees under extreme statistical heterogeneity and frequently exhibits severe client drift when local data distributions diverge significantly. Most critically, FedAvg possesses zero resilience against Byzantine participants; a single poisoned client can arbitrarily manipulate the global parameter vector. Furthermore, unperturbed parameter updates remain vulnerable to gradient reconstruction attacks.
+
+\textbf{Relevance to Current Project:} FedAvg serves as the structural baseline for our federated coordination layer across five banking silos. Its recognized shortcomings in statistical heterogeneity, Byzantine vulnerability, and privacy leakage directly justify our integration of FedProx, FLTrust, and DP-SGD.
+
+\section{Graph Attention Networks (GAT)}
+\label{sec:velickovic2018}
+
+\textbf{Overview:} Veli\v{c}kovi\'{c} et al.~\cite{velickovic2018graph} introduced Graph Attention Networks (\textbf{GAT}), establishing a neural network architecture operating on graph-structured data that leverages masked self-attentional layers to address the limitations of spectral graph convolutions.
+
+\textbf{Methodology:} GAT computes node representations by enabling every node to attend over its local one-hop neighborhood. The attention coefficients are parameterized through self-attention across adjacent node feature vectors, normalized via softmax, and stabilized using multi-head attention (the complete mathematical formulation is defined in Section~\ref{subsec:gat_formulation}, Equations~\eqref{eq:gat_attention_raw}--\eqref{eq:gat_output}). The architecture was validated across transductive benchmarks (Cora, Citeseer, Pubmed) and the inductive Protein-Protein Interaction (PPI) dataset.
+
+\textbf{Advantages:} GAT eliminates the need for computationally prohibitive matrix inversions or global graph Laplacian decompositions, operating with a linear computational complexity with respect to the number of nodes and edges. Because attention is computed locally across node pairs, GAT is directly applicable to inductive learning scenarios on previously unseen graph topologies.
+
+\textbf{Limitations:} The multi-head attention mechanism incurs significant GPU memory consumption on dense graphs. Furthermore, standard GAT does not intrinsically accommodate extreme financial class imbalance or the privacy constraints of distributed federated learning.
+
+\textbf{Relevance to Current Project:} GAT provides the foundational representation learning model deployed at each client bank node in Stage~2. Its anisotropic attention mechanism allows the network to assign high attention weights to genuinely suspicious neighborhood links while dynamically attenuating camouflaged or noisy relational edges.
+
+\section{Federated Optimization in Heterogeneous Networks (FedProx)}
+\label{sec:li2020}
+
+\textbf{Overview:} Li et al.~\cite{li2020federated} formulated \textbf{FedProx}, a principled optimization framework designed to tackle systems heterogeneity (varying compute, network connectivity, and stragglers) and statistical heterogeneity (non-IID data distributions) in federated networks.
+
+\textbf{Methodology:} FedProx generalizes FedAvg by introducing two vital modifications. First, it allows variable amounts of local computation across participating clients ($\gamma$-inexact local updates), enabling slow or resource-constrained nodes to perform fewer local epochs without being discarded. Second, it augments each client's local loss function with a quadratic proximal regularization term $\frac{\mu}{2}\|w - w^t\|^2$ penalizing deviations from the broadcast global parameter vector $w^t$ (detailed in Section~\ref{subsec:fedprox_formulation}, Equation~\eqref{eq:fedprox_obj}). The authors provide theoretical convergence guarantees under non-IID distributions and bounded gradient dissimilarity.
+
+\textbf{Advantages:} FedProx stabilizes federated convergence under severe statistical heterogeneity, improving testing accuracy significantly over FedAvg in non-IID benchmark experiments (with reported gains averaging 22\% on synthetic and real-world non-IID datasets). It provides rigorous mathematical convergence guarantees for non-convex deep learning objectives while accommodating heterogeneous device capacities.
+
+\textbf{Limitations:} The framework requires empirical tuning of the proximal parameter $\mu$. Furthermore, FedProx is strictly an optimization algorithm; it does not protect against Byzantine client poisoning, malicious gradient manipulation, or privacy inference attacks.
+
+\textbf{Relevance to Current Project:} FedProx serves as the core local training objective in Stage~2 of \shorttitle. It prevents client model parameters from diverging across the five simulated banking nodes, whose transaction graphs exhibit substantial non-IID variance in transaction volume, merchant types, and fraud prevalence.
+
+\section{Byzantine-Robust Federated Learning via Trust Bootstrapping (FLTrust)}
+\label{sec:cao2021}
+
+\textbf{Overview:} Cao et al.~\cite{cao2021fltrust} introduced \textbf{FLTrust}, a Byzantine-robust federated learning aggregation mechanism that bootstraps trust to defend against sophisticated local model poisoning and backdoor attacks.
+
+\textbf{Methodology:} The authors show that existing Byzantine defense mechanisms (such as Krum, Trimmed Mean, and Bulyan) can fail against targeted model poisoning because they lack a "root of trust" to distinguish between non-IID benign updates and maliciously crafted adversarial updates. In FLTrust, the central server maintains a small, clean, uncorrupted validation dataset (called the root dataset, $D_0$). At each round, the server computes its own reference update $g_0$ using $D_0$. Upon receiving local updates $g_i$ from client $i$, the server calculates a trust score using ReLU-clipped cosine similarity, normalizes update magnitudes to $\|g_0\|$, and computes the global update as the trust-weighted average (as formalized in Section~\ref{subsec:fltrust_formulation}, Equations~\eqref{eq:fltrust_score}--\eqref{eq:fltrust_agg}). The method was evaluated across six datasets under diverse untargeted and targeted poisoning attacks.
+
+\textbf{Advantages:} The FLTrust paper reports high empirical robustness in experiments with up to 60\% malicious clients and provides a bounded-error analysis under stated assumptions. With a small root dataset, FLTrust achieves test error rates comparable to FedAvg under benign settings, whereas baseline Byzantine rules suffer severe performance degradation under targeted poisoning.
+
+\textbf{Limitations:} The central server must collect and maintain a clean, representative root dataset. Furthermore, trust scoring is computed in Euclidean gradient space and does not directly incorporate graph topological semantics.
+
+\textbf{Relevance to Current Project:} FLTrust constitutes the exact aggregation engine deployed at the central server in Stage~3 of our architecture. It shields the global fraud detection model from compromised bank participants, insider poisoning, or data manipulation attacks.
+
+\section{Deep Learning with Differential Privacy (DP-SGD)}
+\label{sec:abadi2016}
+
+\textbf{Overview:} Abadi et al.~\cite{abadi2016deep} established the foundational framework for training deep neural networks with rigorous mathematical privacy guarantees within the $(\epsilon, \delta)$-Differential Privacy formulation.
+
+\textbf{Methodology:} The authors developed Differentially Private Stochastic Gradient Descent (\textbf{DP-SGD}). At each training iteration, the algorithm samples a random batch of training instances, clips the $L_2$-norm of each per-sample gradient to a threshold $C$, and injects calibrated Gaussian noise before executing the descent step (formalized in Section~\ref{subsec:dp_formulation}, Equations~\eqref{eq:dp_clipping}--\eqref{eq:dp_noise}). To track cumulative privacy loss tightly, the authors introduced the \textbf{Moments Accountant}, tracking log moments of the privacy loss random variable across thousands of steps. In modern implementations such as Opacus, this has evolved into the Rényi Differential Privacy (RDP) accountant, providing exact analytical composition.
+
+\textbf{Advantages:} DP-SGD provides formal $(\epsilon, \delta)$-differential privacy bounds at the record level for each client institution, ensuring mathematical resilience against post-processing reconstruction and membership inference attacks.
+
+\textbf{Limitations:} Per-sample gradient clipping increases memory consumption and computational overhead. Furthermore, injecting noise introduces an inherent utility-privacy trade-off, resulting in minor degradation of predictive accuracy.
+
+\textbf{Relevance to Current Project:} DP-SGD (implemented via Opacus) is incorporated directly into the client-side training pipeline in Stage~2. It guarantees that parameter updates exported by client banks satisfy rigorous $(\epsilon, \delta)$-differential privacy bounds on local customer records before transmission to the central server.
+
+\section{Deep Leakage from Gradients (DLG Attack)}
+\label{sec:zhu2019}
+
+\textbf{Overview:} Zhu, Liu, and Han~\cite{zhu2019deep} debunked the widely accepted assumption that sharing parameter gradients in collaborative and federated learning inherently preserves private training data.
+
+\textbf{Methodology:} The authors formulated \textbf{Deep Leakage from Gradients (DLG)}, an optimization-based attack that reconstructs private training inputs and labels from shared parameter gradients alone. Given a target model and shared gradients, the adversary initializes dummy input data and labels from Gaussian distributions and iteratively optimizes them via gradient descent to match the captured gradients. The authors validated DLG across computer vision architectures (LeNet, ResNet) and NLP masked language models.
+
+\textbf{Advantages:} DLG achieves pixel-wise image reconstruction and 100\% token-wise textual recovery in fewer than 100 optimization steps without requiring auxiliary generative models, shadow datasets, or pre-existing priors.
+
+\textbf{Limitations:} The reconstruction vulnerability diminishes when batch sizes are large or when gradients are perturbed with additive noise or aggressive sparsification.
+
+\textbf{Relevance to Current Project:} DLG provides the primary threat model and security motivation for our privacy layer. It demonstrates why federated learning without differential privacy is vulnerable to data theft, establishing that Opacus DP-SGD is an indispensable prerequisite for inter-bank collaboration.
+
+\section{Federated Learning for Credit Card Fraud Detection with Data Balancing}
+\label{sec:salam2024}
+
+\textbf{Overview:} Abdul Salam et al.~\cite{salam2024federated} addressed the dual challenges of statutory data privacy constraints and extreme transaction class imbalance in collaborative credit card fraud detection.
+
+\textbf{Methodology:} The authors formulated a federated learning framework comparing PyTorch and TensorFlow Federated implementations across simulated banking nodes using the European credit card fraud benchmark (284,807 transactions, 492 fraud instances; 0.172\% fraud prevalence). The authors investigated multiple resampling strategies, including Synthetic Minority Over-sampling Technique (SMOTE), Adaptive Synthetic Sampling (AdaSyn), Random Oversampling (ROS), and Random Undersampling (RUS), paired with classifiers such as Random Forests, Decision Trees, KNN, Logistic Regression, and Convolutional Neural Networks.
+
+\textbf{Advantages:} The study empirically proved that hybrid resampling (combining SMOTE with undersampling) significantly enhances minority fraud recall and F1-scores in federated environments without requiring banks to exchange customer transaction databases.
+
+\textbf{Limitations:} The framework evaluated only flat tabular transaction feature vectors, ignoring relational network dependencies across transactions, cards, and devices. Furthermore, the architecture did not evaluate Byzantine robustness against poisoned client nodes or formal differential privacy guarantees.
+
+\textbf{Relevance to Current Project:} This work validates the feasibility of federated cross-bank fraud modeling and informs our class imbalance handling strategies. We extend their paradigm from simple tabular classifiers to multi-layer Graph Attention Networks with Byzantine robustness.
+
+\section{Enhancing GNN-based Fraud Detectors against Camouflaged Fraudsters (CARE-GNN)}
+\label{sec:dou2020}
+
+\textbf{Overview:} Dou et al.~\cite{dou2020enhancing} identified and analyzed the camouflage behaviors of fraudsters on relational graphs, which severely undermine the aggregation mechanisms of standard GNNs.
+
+\textbf{Methodology:} The authors categorize fraudster camouflage into \textbf{feature camouflage} (fraudsters deliberately adopting benign-looking attributes) and \textbf{relation camouflage} (fraudsters establishing connections with numerous reputable benign entities to dilute their suspiciousness). To counter these tactics, the authors developed \textbf{CARE-GNN} (Camouflage-Resistant GNN), featuring: 1) a label-aware similarity measure to calculate neighborhood suspiciousness, 2) a reinforcement learning (RL) guided neighbor selector that adaptively sets relation-specific filtering thresholds, and 3) a relation-aware neighbor aggregator that weights multi-relation subgraphs. Evaluated on YelpChi and Amazon fraud graph benchmarks.
+
+\textbf{Advantages:} CARE-GNN demonstrated superior detection accuracy and recall under heavy camouflage conditions, outperforming standard GCN and GAT baselines by filtering out misleading benign neighbors.
+
+\textbf{Limitations:} The model is formulated strictly for centralized multi-relation graphs. The reinforcement learning policy introduces substantial training overhead and does not support decentralized federated learning or client privacy protection.
+
+\textbf{Relevance to Current Project:} CARE-GNN directly informs our relational edge definition and reinforces why multi-head attention in GAT is essential to dynamically de-weight camouflaged legitimate connections in financial graphs.
+
+\section{Graph Neural Network for Fraud Detection via Spatial-Temporal Attention (STAGN)}
+\label{sec:cheng2020}
+
+\textbf{Overview:} Cheng et al.~\cite{cheng2020spatial} investigated spatial and temporal aggregation behaviors in commercial credit card fraud, proposing a spatial-temporal attention-based graph architecture.
+
+\textbf{Methodology:} The authors identify two fundamental behavioral constraints of card fraudsters: \textbf{temporal aggregation} (fraudsters execute rapid transactions within narrow time windows before victims block credentials) and \textbf{spatial aggregation} (fraudsters strike few vulnerable merchants or POS terminals due to economic constraints). To exploit these patterns, the authors developed \textbf{STAGN} (Spatial-Temporal Attention Graph Network), which: 1) constructs dynamic location-based transaction graphs, 2) extracts latent structural representations using a GNN, 3) applies spatial-temporal attention over temporal transaction slices, and 4) feeds the resulting representations into a 3D convolutional network. The system was validated on a 12-month commercial bank dataset.
+
+\textbf{Advantages:} STAGN demonstrated superior AUC-ROC and AUC-PR performance over GCN, CNN, and LSTM baselines while proving real-time inference viability in high-throughput banking systems.
+
+\textbf{Limitations:} The system is designed strictly for a single centralized bank possessing comprehensive local visibility. It cannot operate across competing banking institutions without centralizing confidential merchant and customer data, and lacks Byzantine defense mechanisms.
+
+\textbf{Relevance to Current Project:} STAGN inspires our temporal windowing strategy during graph construction and informs the operational design of our Stage~4 Fraud Inference Agent.
+
+\section{Research Gap Identification from Related Studies}
+\label{sec:gap_analysis}
+
+A comparative synthesis of the ten reviewed studies is summarized in Table~\ref{tab:lit_comparison}.
+
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.05\textwidth} p{0.18\textwidth} p{0.22\textwidth} p{0.22\textwidth} p{0.29\textwidth}@{}}
+\hline
+\textbf{No.} & \textbf{Author(s) \& Year} & \textbf{Focus / Title} & \textbf{Method / Model} & \textbf{Key Points / Limitations} \\
+\hline
+\endfirsthead
+\hline
+\textbf{No.} & \textbf{Author(s) \& Year} & \textbf{Focus / Title} & \textbf{Method / Model} & \textbf{Key Points / Limitations} \\
+\hline
+\endhead
+\hline
+\endfoot
+\footnotesize
+1 & Menezes \& Filho (2025)~\cite{menezes2025robustness} & GNN Data Drift in Financial Transactions & GCN, GAT, GraphSAGE on IEEE-CIS & Quantified performance decline under natural drift; centralized homogeneous graph only. \\
+\hline
+2 & McMahan \textit{et al.} (2017)~\cite{mcmahan2017communication} & Federated Learning (FedAvg) & Local SGD + Server Model Averaging & Decentralized privacy; vulnerable to non-IID drift, Byzantine poisoning, and DLG attacks. \\
+\hline
+3 & Veli\v{c}kovi\'{c} \textit{et al.} (2018)~\cite{velickovic2018graph} & Graph Attention Networks (GAT) & Masked Self-Attention over Graph Neighbors & Dynamic neighbor weighting; no native class balancing or federated distributed learning. \\
+\hline
+4 & Li \textit{et al.} (2020)~\cite{li2020federated} & Heterogeneous Optimization (FedProx) & Proximal Term $\frac{\mu}{2}\|w-w^t\|^2$ + Inexact Updates & Robust convergence under non-IID data; lacks Byzantine defense and privacy accounting. \\
+\hline
+5 & Cao \textit{et al.} (2021)~\cite{cao2021fltrust} & Byzantine Robustness (FLTrust) & Trust Bootstrapping via Root Dataset & Defends against 60\% malicious clients; Euclidean space only, lacks GNN semantics. \\
+\hline
+6 & Abadi \textit{et al.} (2016)~\cite{abadi2016deep} & Differential Privacy for Deep Learning & DP-SGD + Moments Accountant & Certified $(\epsilon, \delta)$-DP bounds; introduces minor privacy-utility trade-off. \\
+\hline
+7 & Zhu, Liu, \& Han (2019)~\cite{zhu2019deep} & Gradient Inversion Vulnerability (DLG) & Dummy Gradient Distance Optimization & Proved gradients leak raw private data; mandates DP noise injection. \\
+\hline
+8 & Abdul Salam \textit{et al.} (2024)~\cite{salam2024federated} & Multi-Bank Federated Fraud Detection & Hybrid Resampling + Tabular Classifiers & Addressed banking silos and class imbalance; tabular only, lacks graph structures and DP. \\
+\hline
+9 & Dou \textit{et al.} (2020)~\cite{dou2020enhancing} & Camouflage-Resistant GNN (CARE-GNN) & RL-based Neighbor Selector on Graphs & Suppressed camouflaged fraud nodes; centralized only, high RL training cost. \\
+\hline
+10 & Cheng \textit{et al.} (2020)~\cite{cheng2020spatial} & Spatial-Temporal Attention Graph Network & STAGN (GNN + Attention + 3D-CNN) & Captured fraud spatio-temporal hotspots; centralized single-bank infrastructure only. \\
+\hline
+\caption{Compact Comparison of Related Research on Financial Fraud Detection, GNNs, and Federated Learning}
+\label{tab:lit_comparison}
+\end{longtable}
+
+\subsection*{Detailed Gap Analysis}
+Critical examination of the literature reveals four overarching research gaps that prevent existing methodologies from resolving the cross-bank fraud detection challenge:
+
+\begin{enumerate}
+    \item \textbf{Dichotomy Between Relational Graph Learning and Federated Privacy:} State-of-the-art fraud detection systems (e.g., CARE-GNN~\cite{dou2020enhancing}, STAGN~\cite{cheng2020spatial}, Menezes \& Filho~\cite{menezes2025robustness}) demonstrate that graph representations are indispensable for detecting coordinated fraud syndicates and multi-hop collusions. However, all existing graph fraud frameworks assume centralized access to the complete transaction network. Conversely, existing federated fraud detection pipelines (e.g., Abdul Salam et al.~\cite{salam2024federated}) operate exclusively on flat tabular vectors, remaining fundamentally incapable of capturing cross-account relational topologies. A unified framework combining federated optimization directly over localized GAT subgraphs is absent from the literature.
+    \item \textbf{Neglect of Byzantine Vulnerabilities in Federated Financial Systems:} Federated optimization protocols applied to banking (e.g., FedAvg~\cite{mcmahan2017communication}, FedProx~\cite{li2020federated}) assume cooperative, honest participants. In reality, commercial banking federations represent high-stakes adversarial environments where edge nodes may be compromised by sophisticated adversaries or rogue participants seeking to inject model poisoning or backdoor attacks. Byzantine-robust aggregation mechanisms (such as FLTrust~\cite{cao2021fltrust}) have been evaluated exclusively on standard image classification benchmarks and have never been integrated into federated graph architectures for financial fraud.
+    \item \textbf{Omission of Formal Differential Privacy Against Gradient Leakage:} While federated learning prevents raw data centralization, DLG attacks~\cite{zhu2019deep} prove that sharing raw parameter updates leaks private customer records. None of the existing federated fraud detection systems incorporate certified DP-SGD~\cite{abadi2016deep} mechanisms, leaving participating banks vulnerable to catastrophic regulatory privacy violations.
+    \item \textbf{Absence of End-to-End Operational Inference Agent Architectures:} Existing academic studies terminate at offline model evaluation (reporting ROC or F1 metrics). Practical financial institutions require an autonomous downstream inference agent that links global model scoring to real-time containment policies (blocking accounts, dispatching alerts) and persistent compliance auditing.
+\end{enumerate}
+
+\subsection*{How FedAgent-Bank Resolves These Gaps}
+The proposed \textbf{\shorttitle} architecture resolves each identified research gap through a unified multi-stage design:
+\begin{enumerate}
+    \item \textbf{Local Relational GAT Modeling over Sovereign Silos:} Each bank constructs sovereign transaction subgraphs using temporal-aware relational inference, deploying a three-layer, four-head GAT locally to capture relational fraud rings without exporting raw graph data.
+    \item \textbf{FedProx Heterogeneity Stabilization:} The local objective function incorporates a proximal regularization penalty, providing optimization stability and promoting convergence across highly non-IID bank transaction distributions.
+    \item \textbf{Opacus Certified $(\epsilon, \delta)$-Differential Privacy:} Client parameter updates undergo per-sample gradient clipping and calibrated Gaussian noise injection before leaving institutional boundaries, mitigating DLG reconstruction attacks and ensuring strict data privacy compliance.
+    \item \textbf{FLTrust Trust-Bootstrapped Byzantine Aggregation:} The central server utilizes a clean root validation dataset to compute directional cosine similarity trust scores, down-weighting unaligned updates to protect the global model against malicious Byzantine poisoning, gradient tampering, and model degradation.
+    \item \textbf{Autonomous Downstream Fraud Inference Agent:} Deploys the aggregated global model into an active inference pipeline executing real-time threshold scoring, automated alert generation, account containment, and persistent audit logging.
+\end{enumerate}
+
+\section{Chapter Summary}
+\label{sec:ch2_summary}
+
+This chapter conducted a systematic literature review of ten pivotal research contributions spanning 2016 to 2025 across five foundational themes: GNN-based fraud detection and temporal data drift (Sections~\ref{sec:menezes2025}, \ref{sec:dou2020}, and~\ref{sec:cheng2020}), foundational federated optimization protocols (Sections~\ref{sec:mcmahan2017} and~\ref{sec:li2020}), graph attention architectures (Section~\ref{sec:velickovic2018}), adversarial robustness and differential privacy preservation (Sections~\ref{sec:cao2021}, \ref{sec:abadi2016}, and~\ref{sec:zhu2019}), and federated fraud detection applied to tabular banking data (Section~\ref{sec:salam2024}). Each study was analyzed under a standardized five-part framework (Overview, Methodology, Advantages, Limitations, and Relevance to the Current Project), culminating in the comparative synthesis presented in Table~\ref{tab:lit_comparison}.
+
+The analytical gap analysis in Section~\ref{sec:gap_analysis} revealed three critical structural shortcomings in the prevailing literature: state-of-the-art graph-based fraud detectors uniformly assume centralized access to the complete transaction graph; existing federated banking solutions operate exclusively on flat tabular records, remaining blind to relational structures while remaining vulnerable to non-IID client drift, Byzantine model poisoning, and gradient inversion leakage; and no existing study synthesizes relational graph learning, federated optimization, Byzantine-robust parameter aggregation, certified differential privacy, and an operational inference agent within a unified framework. To bridge these identified research gaps, Chapter~\ref{ch:system_design} formulates the comprehensive, multi-stage system architecture and mathematical foundations of \shorttitle.
+
+\newpage

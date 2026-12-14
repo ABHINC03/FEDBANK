@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+    font=\small,
+    db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=blue!70, fill=blue!15, thick, minimum height=1.2cm, minimum width=2.0cm, align=center, text width=1.8cm, inner sep=2pt},
+    proc/.style={rectangle, draw=blue!80, fill=white, rounded corners=4pt, thick, minimum height=1.15cm, text width=2.3cm, align=center, inner sep=2pt},
+    outbox/.style={rectangle, draw=gray!70, fill=gray!15, rounded corners=4pt, thick, minimum height=1.15cm, text width=2.3cm, align=center, inner sep=2pt},
+    arr/.style={-{Latex[length=3mm]}, thick, draw=blue!80}
+]
+
+    % 4 Nodes
+    \node[db] (root) at (0, 0) {\textbf{Root Set $D_0$}\\{\footnotesize(Reference $g_0^t$)}};
+    \node[proc] (score) at (3.1, 0) {\textbf{Trust Scoring}\\{\footnotesize$TS_k^t = \text{ReLU}(\cos)$}};
+    \node[proc] (norm) at (6.2, 0) {\textbf{Magnitude Norm.}\\{\footnotesize$\tilde{g}_k^t = g_k^t \frac{\|g_0^t\|}{\|g_k^t\|}$}};
+    \node[outbox] (agg) at (9.3, 0) {\textbf{Global Model}\\{\footnotesize$w^{t+1} = w^t + g^t$}};
+
+    % Forward Arrows
+    \draw[arr] (root) -- node[above=2pt, font=\scriptsize\bfseries] {Reference} (score);
+    \draw[arr] (score) -- node[above=2pt, font=\scriptsize\bfseries] {Weights} (norm);
+    \draw[arr] (norm) -- node[above=2pt, font=\scriptsize\bfseries] {Aggregate} (agg);
+
+    % Container Box with title strictly ABOVE
+    \begin{scope}[on background layer]
+        \node[draw=blue!70, fill=blue!5, rounded corners=8pt, dashed, thick, inner ysep=7mm, inner xsep=5mm, fit=(root) (agg)] (container) {};
+    \end{scope}
+    \node[anchor=south west, font=\footnotesize\bfseries\itshape, text=blue!80!black] at ($(container.north west)+(3mm, 2mm)$) {Stage 3: Secure Federated Server Tier (FLTrust)};
+
+    % Outgoing branches running cleanly without crossing any text
+    \draw[arr, dashed, draw=green!60!black] (agg.south) -- ++(0, -6mm) -| node[pos=0.25, below=1pt, font=\scriptsize\bfseries, text=green!60!black] {Broadcast to Client Banks (Stage 2)} (root.south);
+    \draw[arr, draw=blue!80] (agg.north) -- ++(0, 6mm) node[above=1pt, font=\scriptsize\bfseries] {Deploy Model to Stage 4};
+
+\end{tikzpicture}

@@ -1,0 +1,35 @@
+\begin{tikzpicture}[
+    font=\small,
+    proc/.style={rectangle, draw=blue!80, fill=white, rounded corners=4pt, thick, minimum height=1.15cm, text width=2.6cm, align=center, inner sep=2pt},
+    decision/.style={diamond, aspect=1.6, draw=green!60!black, fill=green!15, thick, text width=1.6cm, align=center, inner sep=1pt},
+    blockbox/.style={rectangle, draw=red!80!black, fill=red!15, rounded corners=4pt, thick, minimum height=1.1cm, text width=2.5cm, align=center, inner sep=2pt},
+    monbox/.style={rectangle, draw=orange!80!black, fill=yellow!20, rounded corners=4pt, thick, minimum height=1.1cm, text width=2.5cm, align=center, inner sep=2pt},
+    db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=blue!70, fill=blue!15, thick, minimum height=1.2cm, minimum width=2.2cm, align=center, text width=2.0cm, inner sep=2pt},
+    arr/.style={-{Latex[length=3mm]}, thick, draw=blue!80}
+]
+
+    % Left: Scoring and Decision
+    \node[proc] (score) at (0, 0) {\textbf{Online GAT Scoring}\\{\footnotesize$p = \sigma(\text{FraudGAT}(x))$}};
+    \node[decision] (dec) at (3.2, 0) {\textbf{Fraud?}};
+
+    % Middle: Decision Branches with vertical separation
+    \node[blockbox] (block) at (6.6, 0.9) {\textbf{Block Account /}\\\textbf{Raise Alert}\\{\footnotesize($p \ge \tau_{\text{high}}$)}};
+    \node[monbox] (mon) at (6.6, -0.9) {\textbf{Monitor}\\\textbf{Transactions}\\{\footnotesize($p < \tau_{\text{high}}$)}};
+
+    % Right: Archive placed cleanly with 10mm clearance
+    \node[db] (arch) at (10.0, 0) {\textbf{Inference Archive}\\{\footnotesize(Audit \& Logs)}};
+
+    % Connections
+    \draw[arr] (score) -- (dec);
+    \draw[arr, draw=red!80!black] (dec) |- node[above=1pt, pos=0.6, font=\scriptsize\bfseries, text=red!80!black] {Yes} (block);
+    \draw[arr, draw=green!60!black] (dec) |- node[below=1pt, pos=0.6, font=\scriptsize\bfseries, text=green!60!black] {No} (mon);
+    \draw[arr] (block) -| (arch.north);
+    \draw[arr] (mon) -| (arch.south);
+
+    % Container Box with title strictly ABOVE
+    \begin{scope}[on background layer]
+        \node[draw=blue!70, fill=blue!5, rounded corners=8pt, dashed, thick, inner ysep=6mm, inner xsep=5mm, fit=(score) (dec) (block) (mon) (arch)] (container) {};
+    \end{scope}
+    \node[anchor=south west, font=\footnotesize\bfseries\itshape, text=blue!80!black] at ($(container.north west)+(3mm, 2mm)$) {Stage 4: Autonomous Fraud Inference Agent};
+
+\end{tikzpicture}

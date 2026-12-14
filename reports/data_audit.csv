@@ -1,0 +1,435 @@
+column,dtype,role,decision,train_missing_pct,val_missing_pct,missing_pct_diff,train_unique_count,top_value,top_value_share,train_val_psi
+TransactionID,int64,meta,identifier/timestamp metadata (never raw model feature),0.0,0.0,0.0,273000,2987000,4e-06,12.433856
+isFraud,int8,target,target label (never used in features),0.0,0.0,0.0,2,0,0.9667,0.0
+TransactionDT,int64,meta,identifier/timestamp metadata (never raw model feature),0.0,0.0,0.0,264065,4397066,1.8e-05,12.433856
+TransactionAmt,float32,numeric,numeric,0.0,0.0,0.0,12225,100.0,0.052293,0.016486
+ProductCD,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",0.0,0.0,0.0,5,W,0.679355,0.179667
+card1,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),0.0,0.0,0.0,10834,7919.0,0.025066,0.02652
+card2,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),1.659,2.2085,0.5496,499,321.0,0.082437,0.249114
+card3,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),0.0015,1.3915,1.39,101,150.0,0.883584,0.050084
+card4,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",0.004,1.3915,1.3874,4,visa,0.657382,0.094101
+card5,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),0.5407,1.8632,1.3226,106,226.0,0.51313,0.436203
+card6,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",0.0029,1.3915,1.3885,4,debit,0.709043,0.123911
+addr1,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),10.9659,11.5179,0.552,292,299.0,0.093095,0.011822
+addr2,float32,categorical_high_card_code,numeric code -> treat as categorical (log1p train frequency + entity key),10.9659,11.5179,0.552,62,87.0,0.987826,0.075009
+dist1,float32,numeric,numeric,63.4648,55.9265,-7.5383,2407,0.0,0.079285,0.023971
+dist2,float32,numeric,numeric,92.2802,91.6291,-0.6512,1438,7.0,0.174045,0.005575
+P_emaildomain,string,categorical_high_card_string,log1p(train frequency),15.9967,14.1094,-1.8873,59,gmail.com,0.448356,0.011796
+R_emaildomain,string,categorical_high_card_string,log1p(train frequency),71.5978,82.2786,10.6808,60,gmail.com,0.409902,0.087629
+C1,float32,numeric,numeric,0.0,0.0,0.0,1527,1.0,0.564154,0.005861
+C2,float32,numeric,numeric,0.0,0.0,0.0,983,1.0,0.572421,0.012631
+C3,float32,numeric,numeric,0.0,0.0,0.0,18,0.0,0.994667,0.0
+C4,float32,numeric,numeric,0.0,0.0,0.0,1186,0.0,0.714033,0.063898
+C5,float32,numeric,numeric,0.0,0.0,0.0,292,0.0,0.661908,0.017837
+C6,float32,numeric,numeric,0.0,0.0,0.0,1272,1.0,0.60478,0.0055
+C7,float32,numeric,numeric,0.0,0.0,0.0,1084,0.0,0.882842,0.00011
+C8,float32,numeric,numeric,0.0,0.0,0.0,1192,0.0,0.696971,0.095368
+C9,float32,numeric,numeric,0.0,0.0,0.0,203,0.0,0.39763,0.071624
+C10,float32,numeric,numeric,0.0,0.0,0.0,1107,0.0,0.707051,0.095604
+C11,float32,numeric,numeric,0.0,0.0,0.0,1385,1.0,0.682136,0.010753
+C12,float32,numeric,numeric,0.0,0.0,0.0,1162,0.0,0.872762,0.02502
+C13,float32,numeric,numeric,0.0,0.0,0.0,1552,1.0,0.376198,0.012295
+C14,float32,numeric,numeric,0.0,0.0,0.0,1075,1.0,0.564033,0.00553
+D1,float32,numeric,numeric,0.0015,0.0,-0.0015,634,0.0,0.519107,0.005321
+D2,float32,numeric,numeric,51.7059,47.2735,-4.4324,634,0.0,0.05455,0.010558
+D3,float32,numeric,numeric,49.5267,43.1778,-6.349,555,0.0,0.224701,0.017015
+D4,float32,numeric,numeric,34.4579,19.1009,-15.357,689,0.0,0.412351,0.12796
+D5,float32,numeric,numeric,57.3615,48.2598,-9.1017,587,0.0,0.240604,0.033949
+D6,float32,numeric,numeric,87.0974,88.0632,0.9658,696,0.0,0.672155,0.003228
+D7,float32,numeric,numeric,93.6209,93.3897,-0.2311,499,0.0,0.542751,0.001353
+D8,float32,numeric,numeric,84.5051,90.6427,6.1376,9720,0.791666,0.017848,0.039782
+D9,float32,numeric,numeric,84.5051,90.6427,6.1376,24,0.791666,0.078225,0.037387
+D10,float32,numeric,numeric,19.1637,6.4256,-12.7381,706,0.0,0.442309,0.16343
+D11,float32,numeric,numeric,64.0557,43.5829,-20.4728,565,0.0,0.410922,0.172432
+D12,float32,numeric,numeric,88.63,88.7521,0.1221,542,0.0,0.692719,0.00239
+D13,float32,numeric,numeric,89.781,89.8479,0.0669,457,0.0,0.831242,0.000845
+D14,float32,numeric,numeric,89.1582,90.2821,1.1238,691,0.0,0.761639,0.001732
+D15,float32,numeric,numeric,20.5842,7.5949,-12.9894,749,0.0,0.365028,0.161764
+M1,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",62.9806,43.5761,-19.4045,2,T,0.999951,0.153255
+M2,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",62.9806,43.5761,-19.4045,2,T,0.895837,0.153819
+M3,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",62.9806,43.5761,-19.4045,2,T,0.783026,0.153289
+M4,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",50.4597,44.3128,-6.1469,3,M0,0.625731,0.016884
+M5,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",62.2766,56.3402,-5.9364,2,F,0.552401,0.01463
+M6,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",34.9007,22.7026,-12.1982,2,F,0.538074,0.073836
+M7,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",77.4007,54.0667,-23.3341,2,F,0.860688,0.24955
+M8,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",77.4007,54.065,-23.3358,2,F,0.630543,0.249532
+M9,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",77.4007,54.065,-23.3358,2,T,0.842162,0.249393
+V1,float32,numeric,numeric,64.0557,43.5829,-20.4728,2,1.0,0.999949,0.17113
+V2,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.970324,0.171199
+V3,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.946641,0.171199
+V4,float32,numeric,numeric,64.0557,43.5829,-20.4728,6,1.0,0.778983,0.175129
+V5,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.768608,0.174907
+V6,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.968388,0.171199
+V7,float32,numeric,numeric,64.0557,43.5829,-20.4728,8,1.0,0.947171,0.171199
+V8,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.981208,0.171159
+V9,float32,numeric,numeric,64.0557,43.5829,-20.4728,7,1.0,0.969713,0.171159
+V10,float32,numeric,numeric,64.0557,43.5829,-20.4728,5,0.0,0.556284,0.171141
+V11,float32,numeric,numeric,64.0557,43.5829,-20.4728,5,0.0,0.554653,0.17114
+V12,float32,numeric,numeric,19.1714,6.4291,-12.7424,4,0.0,0.497684,0.162573
+V13,float32,numeric,numeric,19.1714,6.4291,-12.7424,6,1.0,0.509975,0.1633
+V14,float32,numeric,numeric,19.1714,6.4291,-12.7424,2,1.0,0.999619,0.157876
+V15,float32,numeric,numeric,19.1714,6.4291,-12.7424,8,0.0,0.868387,0.15891
+V16,float32,numeric,numeric,19.1714,6.4291,-12.7424,15,0.0,0.868378,0.158911
+V17,float32,numeric,numeric,19.1714,6.4291,-12.7424,16,0.0,0.862645,0.161716
+V18,float32,numeric,numeric,19.1714,6.4291,-12.7424,16,0.0,0.862505,0.161764
+V19,float32,numeric,numeric,19.1714,6.4291,-12.7424,8,1.0,0.778816,0.168197
+V20,float32,numeric,numeric,19.1714,6.4291,-12.7424,15,1.0,0.770604,0.16735
+V21,float32,numeric,numeric,19.1714,6.4291,-12.7424,6,0.0,0.863556,0.161616
+V22,float32,numeric,numeric,19.1714,6.4291,-12.7424,9,0.0,0.863402,0.161667
+V23,float32,numeric,numeric,19.1714,6.4291,-12.7424,14,1.0,0.970208,0.157878
+V24,float32,numeric,numeric,19.1714,6.4291,-12.7424,14,1.0,0.950789,0.157884
+V25,float32,numeric,numeric,19.1714,6.4291,-12.7424,7,1.0,0.970081,0.165861
+V26,float32,numeric,numeric,19.1714,6.4291,-12.7424,13,1.0,0.965313,0.165527
+V27,float32,numeric,numeric,19.1714,6.4291,-12.7424,4,0.0,0.999044,0.157876
+V28,float32,numeric,numeric,19.1714,6.4291,-12.7424,4,0.0,0.999035,0.157876
+V29,float32,numeric,numeric,19.1714,6.4291,-12.7424,5,0.0,0.630707,0.159483
+V30,float32,numeric,numeric,19.1714,6.4291,-12.7424,8,0.0,0.628432,0.159571
+V31,float32,numeric,numeric,19.1714,6.4291,-12.7424,8,0.0,0.847631,0.161992
+V32,float32,numeric,numeric,19.1714,6.4291,-12.7424,15,0.0,0.847609,0.162
+V33,float32,numeric,numeric,19.1714,6.4291,-12.7424,7,0.0,0.866325,0.157917
+V34,float32,numeric,numeric,19.1714,6.4291,-12.7424,13,0.0,0.865328,0.158573
+V35,float32,numeric,numeric,34.4615,19.1162,-15.3453,4,0.0,0.535826,0.132288
+V36,float32,numeric,numeric,34.4615,19.1162,-15.3453,5,0.0,0.511815,0.13345
+V37,float32,numeric,numeric,34.4615,19.1162,-15.3453,55,1.0,0.933222,0.123071
+V38,float32,numeric,numeric,34.4615,19.1162,-15.3453,55,1.0,0.903784,0.123071
+V39,float32,numeric,numeric,34.4615,19.1162,-15.3453,15,0.0,0.824497,0.134793
+V40,float32,numeric,numeric,34.4615,19.1162,-15.3453,15,0.0,0.824033,0.134809
+V41,float32,numeric,numeric,34.4615,19.1162,-15.3453,2,1.0,0.999413,0.122714
+V42,float32,numeric,numeric,34.4615,19.1162,-15.3453,9,0.0,0.825917,0.134344
+V43,float32,numeric,numeric,34.4615,19.1162,-15.3453,9,0.0,0.825425,0.134374
+V44,float32,numeric,numeric,34.4615,19.1162,-15.3453,49,1.0,0.939683,0.12314
+V45,float32,numeric,numeric,34.4615,19.1162,-15.3453,49,1.0,0.915331,0.123077
+V46,float32,numeric,numeric,34.4615,19.1162,-15.3453,6,1.0,0.974245,0.122916
+V47,float32,numeric,numeric,34.4615,19.1162,-15.3453,8,1.0,0.959418,0.12291
+V48,float32,numeric,numeric,34.4615,19.1162,-15.3453,5,0.0,0.646104,0.124977
+V49,float32,numeric,numeric,34.4615,19.1162,-15.3453,6,0.0,0.644696,0.124967
+V50,float32,numeric,numeric,34.4615,19.1162,-15.3453,6,0.0,0.807769,0.136302
+V51,float32,numeric,numeric,34.4615,19.1162,-15.3453,6,0.0,0.825291,0.124658
+V52,float32,numeric,numeric,34.4615,19.1162,-15.3453,8,0.0,0.824095,0.12347
+V53,float32,numeric,numeric,19.4341,6.6359,-12.7982,5,1.0,0.507854,0.16155
+V54,float32,numeric,numeric,19.4341,6.6359,-12.7982,7,1.0,0.524104,0.162664
+V55,float32,numeric,numeric,19.4341,6.6359,-12.7982,15,1.0,0.956012,0.156546
+V56,float32,numeric,numeric,19.4341,6.6359,-12.7982,18,1.0,0.927295,0.156546
+V57,float32,numeric,numeric,19.4341,6.6359,-12.7982,7,0.0,0.86147,0.159202
+V58,float32,numeric,numeric,19.4341,6.6359,-12.7982,8,0.0,0.861238,0.159157
+V59,float32,numeric,numeric,19.4341,6.6359,-12.7982,11,0.0,0.864539,0.1603
+V60,float32,numeric,numeric,19.4341,6.6359,-12.7982,11,0.0,0.863948,0.160333
+V61,float32,numeric,numeric,19.4341,6.6359,-12.7982,7,1.0,0.781723,0.165986
+V62,float32,numeric,numeric,19.4341,6.6359,-12.7982,8,1.0,0.771061,0.165043
+V63,float32,numeric,numeric,19.4341,6.6359,-12.7982,8,0.0,0.865262,0.160229
+V64,float32,numeric,numeric,19.4341,6.6359,-12.7982,8,0.0,0.864607,0.160277
+V65,float32,numeric,numeric,19.4341,6.6359,-12.7982,2,1.0,0.999777,0.156389
+V66,float32,numeric,numeric,19.4341,6.6359,-12.7982,6,1.0,0.962554,0.162632
+V67,float32,numeric,numeric,19.4341,6.6359,-12.7982,9,1.0,0.953056,0.162783
+V68,float32,numeric,numeric,19.4341,6.6359,-12.7982,3,0.0,0.999391,0.156389
+V69,float32,numeric,numeric,19.4341,6.6359,-12.7982,5,0.0,0.629262,0.158061
+V70,float32,numeric,numeric,19.4341,6.6359,-12.7982,6,0.0,0.626998,0.158038
+V71,float32,numeric,numeric,19.4341,6.6359,-12.7982,7,0.0,0.849567,0.161138
+V72,float32,numeric,numeric,19.4341,6.6359,-12.7982,8,0.0,0.849321,0.161084
+V73,float32,numeric,numeric,19.4341,6.6359,-12.7982,6,0.0,0.859278,0.156474
+V74,float32,numeric,numeric,19.4341,6.6359,-12.7982,9,0.0,0.858055,0.156493
+V75,float32,numeric,numeric,20.5879,7.5949,-12.993,4,0.0,0.51872,0.154823
+V76,float32,numeric,numeric,20.5879,7.5949,-12.993,7,1.0,0.492387,0.155878
+V77,float32,numeric,numeric,20.5879,7.5949,-12.993,31,1.0,0.947296,0.149306
+V78,float32,numeric,numeric,20.5879,7.5949,-12.993,31,1.0,0.917244,0.149306
+V79,float32,numeric,numeric,20.5879,7.5949,-12.993,8,0.0,0.857215,0.15261
+V80,float32,numeric,numeric,20.5879,7.5949,-12.993,20,0.0,0.849784,0.156827
+V81,float32,numeric,numeric,20.5879,7.5949,-12.993,20,0.0,0.849641,0.156808
+V82,float32,numeric,numeric,20.5879,7.5949,-12.993,8,1.0,0.793399,0.152803
+V83,float32,numeric,numeric,20.5879,7.5949,-12.993,8,1.0,0.782338,0.152217
+V84,float32,numeric,numeric,20.5879,7.5949,-12.993,8,0.0,0.850974,0.156633
+V85,float32,numeric,numeric,20.5879,7.5949,-12.993,8,0.0,0.850698,0.156665
+V86,float32,numeric,numeric,20.5879,7.5949,-12.993,31,1.0,0.951106,0.149288
+V87,float32,numeric,numeric,20.5879,7.5949,-12.993,31,1.0,0.924795,0.149283
+V88,float32,numeric,numeric,20.5879,7.5949,-12.993,2,1.0,0.999414,0.149259
+V89,float32,numeric,numeric,20.5879,7.5949,-12.993,3,0.0,0.998985,0.149259
+V90,float32,numeric,numeric,20.5879,7.5949,-12.993,5,0.0,0.62322,0.150712
+V91,float32,numeric,numeric,20.5879,7.5949,-12.993,7,0.0,0.621855,0.150721
+V92,float32,numeric,numeric,20.5879,7.5949,-12.993,8,0.0,0.834457,0.157933
+V93,float32,numeric,numeric,20.5879,7.5949,-12.993,8,0.0,0.834433,0.157944
+V94,float32,numeric,numeric,20.5879,7.5949,-12.993,2,0.0,0.855273,0.149259
+V95,float32,numeric,numeric,0.0,0.0,0.0,28,0.0,0.865377,0.000405
+V96,float32,numeric,numeric,0.0,0.0,0.0,127,0.0,0.645766,0.001802
+V97,float32,numeric,numeric,0.0,0.0,0.0,49,0.0,0.777626,0.000265
+V98,float32,numeric,numeric,0.0,0.0,0.0,9,0.0,0.948835,0.0
+V99,float32,numeric,numeric,0.0,0.0,0.0,89,0.0,0.712004,0.002381
+V100,float32,numeric,numeric,0.0,0.0,0.0,26,0.0,0.85178,9e-06
+V101,float32,numeric,numeric,0.0,0.0,0.0,21,0.0,0.938817,0.0
+V102,float32,numeric,numeric,0.0,0.0,0.0,116,0.0,0.902711,0.0
+V103,float32,numeric,numeric,0.0,0.0,0.0,46,0.0,0.923066,0.0
+V104,float32,numeric,numeric,0.0,0.0,0.0,16,0.0,0.958348,0.0
+V105,float32,numeric,numeric,0.0,0.0,0.0,39,0.0,0.935267,0.0
+V106,float32,numeric,numeric,0.0,0.0,0.0,24,0.0,0.950029,0.0
+V107,float32,numeric,numeric,0.0,0.0,0.0,1,1.0,1.0,0.0
+V108,float32,numeric,numeric,0.0,0.0,0.0,8,1.0,0.996242,3e-06
+V109,float32,numeric,numeric,0.0,0.0,0.0,8,1.0,0.989597,3e-06
+V110,float32,numeric,numeric,0.0,0.0,0.0,8,1.0,0.994168,3e-06
+V111,float32,numeric,numeric,0.0,0.0,0.0,10,1.0,0.997674,3e-06
+V112,float32,numeric,numeric,0.0,0.0,0.0,10,1.0,0.995949,3e-06
+V113,float32,numeric,numeric,0.0,0.0,0.0,10,1.0,0.997073,3e-06
+V114,float32,numeric,numeric,0.0,0.0,0.0,7,1.0,0.992791,3e-06
+V115,float32,numeric,numeric,0.0,0.0,0.0,7,1.0,0.97789,3e-06
+V116,float32,numeric,numeric,0.0,0.0,0.0,7,1.0,0.988542,3e-06
+V117,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.99941,3e-06
+V118,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.998949,3e-06
+V119,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.999238,3e-06
+V120,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.998934,3e-06
+V121,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.99707,3e-06
+V122,float32,numeric,numeric,0.0,0.0,0.0,4,1.0,0.998502,3e-06
+V123,float32,numeric,numeric,0.0,0.0,0.0,14,1.0,0.975557,3e-06
+V124,float32,numeric,numeric,0.0,0.0,0.0,14,1.0,0.935205,3e-06
+V125,float32,numeric,numeric,0.0,0.0,0.0,14,1.0,0.96333,3e-06
+V126,float32,numeric,numeric,0.0,0.0,0.0,5141,0.0,0.865377,0.00019
+V127,float32,numeric,numeric,0.0,0.0,0.0,14060,0.0,0.645766,0.000884
+V128,float32,numeric,numeric,0.0,0.0,0.0,7918,0.0,0.777626,0.000199
+V129,float32,numeric,numeric,0.0,0.0,0.0,1244,0.0,0.948835,0.0
+V130,float32,numeric,numeric,0.0,0.0,0.0,7699,0.0,0.712004,0.001042
+V131,float32,numeric,numeric,0.0,0.0,0.0,2805,0.0,0.85178,9.9e-05
+V132,float32,numeric,numeric,0.0,0.0,0.0,3067,0.0,0.938817,0.0
+V133,float32,numeric,numeric,0.0,0.0,0.0,5446,0.0,0.902711,0.0
+V134,float32,numeric,numeric,0.0,0.0,0.0,4270,0.0,0.923066,0.0
+V135,float32,numeric,numeric,0.0,0.0,0.0,1989,0.0,0.958348,0.0
+V136,float32,numeric,numeric,0.0,0.0,0.0,2601,0.0,0.935267,0.0
+V137,float32,numeric,numeric,0.0,0.0,0.0,2245,0.0,0.950029,0.0
+V138,float32,numeric,numeric,79.7674,93.0205,13.2531,23,0.0,0.982547,0.161426
+V139,float32,numeric,numeric,79.7674,93.0205,13.2531,34,1.0,0.598208,0.169409
+V140,float32,numeric,numeric,79.7674,93.0205,13.2531,34,1.0,0.58959,0.168969
+V141,float32,numeric,numeric,79.7674,93.0205,13.2531,6,0.0,0.9681,0.161426
+V142,float32,numeric,numeric,79.7674,93.0205,13.2531,10,0.0,0.967575,0.161426
+V143,float32,numeric,numeric,79.7674,93.0205,13.2531,55,0.0,0.763447,0.332106
+V144,float32,numeric,numeric,79.7674,93.0205,13.2531,63,0.0,0.755481,0.333531
+V145,float32,numeric,numeric,79.7674,93.0205,13.2531,255,0.0,0.746266,0.330346
+V146,float32,numeric,numeric,79.7674,93.0205,13.2531,12,0.0,0.923853,0.161426
+V147,float32,numeric,numeric,79.7674,93.0205,13.2531,17,0.0,0.921716,0.161426
+V148,float32,numeric,numeric,79.7674,93.0205,13.2531,9,1.0,0.722893,0.162594
+V149,float32,numeric,numeric,79.7674,93.0205,13.2531,16,1.0,0.719109,0.162599
+V150,float32,numeric,numeric,79.7674,93.0205,13.2531,1985,1.0,0.796198,0.329174
+V151,float32,numeric,numeric,79.7674,93.0205,13.2531,56,1.0,0.823119,0.356418
+V152,float32,numeric,numeric,79.7674,93.0205,13.2531,27,1.0,0.816312,0.332031
+V153,float32,numeric,numeric,79.7674,93.0205,13.2531,8,1.0,0.727872,0.162594
+V154,float32,numeric,numeric,79.7674,93.0205,13.2531,9,1.0,0.726297,0.162599
+V155,float32,numeric,numeric,79.7674,93.0205,13.2531,9,1.0,0.722042,0.162594
+V156,float32,numeric,numeric,79.7674,93.0205,13.2531,17,1.0,0.718132,0.162599
+V157,float32,numeric,numeric,79.7674,93.0205,13.2531,9,1.0,0.686105,0.162594
+V158,float32,numeric,numeric,79.7674,93.0205,13.2531,17,1.0,0.679189,0.162599
+V159,float32,numeric,numeric,79.7674,93.0205,13.2531,6247,0.0,0.810645,0.328675
+V160,float32,numeric,numeric,79.7674,93.0205,13.2531,8318,0.0,0.772735,0.328931
+V161,float32,numeric,numeric,79.7674,93.0205,13.2531,62,0.0,0.9681,0.161426
+V162,float32,numeric,numeric,79.7674,93.0205,13.2531,122,0.0,0.966615,0.161426
+V163,float32,numeric,numeric,79.7674,93.0205,13.2531,84,0.0,0.967575,0.161426
+V164,float32,numeric,numeric,79.7674,93.0205,13.2531,660,0.0,0.763447,0.232239
+V165,float32,numeric,numeric,79.7674,93.0205,13.2531,1024,0.0,0.753001,0.329026
+V166,float32,numeric,numeric,79.7674,93.0205,13.2531,850,0.0,0.755481,0.215237
+V167,float32,numeric,numeric,70.3711,83.1863,12.8153,59,0.0,0.788952,0.102022
+V168,float32,numeric,numeric,70.3711,83.1863,12.8153,213,0.0,0.764709,0.104483
+V169,float32,numeric,numeric,70.3751,83.1863,12.8112,20,0.0,0.939549,0.093992
+V170,float32,numeric,numeric,70.3751,83.1863,12.8112,49,1.0,0.753821,0.103446
+V171,float32,numeric,numeric,70.3751,83.1863,12.8112,49,1.0,0.73562,0.106418
+V172,float32,numeric,numeric,70.3711,83.1863,12.8153,32,0.0,0.929222,0.094046
+V173,float32,numeric,numeric,70.3711,83.1863,12.8153,8,0.0,0.951364,0.094046
+V174,float32,numeric,numeric,70.3751,83.1863,12.8112,9,0.0,0.908737,0.093992
+V175,float32,numeric,numeric,70.3751,83.1863,12.8112,15,0.0,0.906833,0.093992
+V176,float32,numeric,numeric,70.3711,83.1863,12.8153,48,1.0,0.884011,0.105178
+V177,float32,numeric,numeric,70.3711,83.1863,12.8153,48,0.0,0.886929,0.099716
+V178,float32,numeric,numeric,70.3711,83.1863,12.8153,127,0.0,0.874578,0.100393
+V179,float32,numeric,numeric,70.3711,83.1863,12.8153,69,0.0,0.879622,0.10006
+V180,float32,numeric,numeric,70.3751,83.1863,12.8112,67,0.0,0.898326,0.096609
+V181,float32,numeric,numeric,70.3711,83.1863,12.8153,16,0.0,0.913867,0.094046
+V182,float32,numeric,numeric,70.3711,83.1863,12.8153,50,0.0,0.899984,0.096064
+V183,float32,numeric,numeric,70.3711,83.1863,12.8153,30,0.0,0.905065,0.094046
+V184,float32,numeric,numeric,70.3751,83.1863,12.8112,12,0.0,0.920248,0.093992
+V185,float32,numeric,numeric,70.3751,83.1863,12.8112,17,0.0,0.918381,0.093992
+V186,float32,numeric,numeric,70.3711,83.1863,12.8153,38,1.0,0.953454,0.094046
+V187,float32,numeric,numeric,70.3711,83.1863,12.8153,204,1.0,0.940695,0.094046
+V188,float32,numeric,numeric,70.3751,83.1863,12.8112,18,1.0,0.90734,0.096539
+V189,float32,numeric,numeric,70.3751,83.1863,12.8112,18,1.0,0.90274,0.096465
+V190,float32,numeric,numeric,70.3711,83.1863,12.8153,42,1.0,0.93481,0.094046
+V191,float32,numeric,numeric,70.3711,83.1863,12.8153,21,1.0,0.983174,0.094046
+V192,float32,numeric,numeric,70.3711,83.1863,12.8153,41,1.0,0.978142,0.094046
+V193,float32,numeric,numeric,70.3711,83.1863,12.8153,37,1.0,0.980392,0.094046
+V194,float32,numeric,numeric,70.3751,83.1863,12.8112,8,1.0,0.935345,0.096539
+V195,float32,numeric,numeric,70.3751,83.1863,12.8112,9,1.0,0.933985,0.096465
+V196,float32,numeric,numeric,70.3711,83.1863,12.8153,38,1.0,0.979057,0.094046
+V197,float32,numeric,numeric,70.3751,83.1863,12.8112,10,1.0,0.93103,0.096539
+V198,float32,numeric,numeric,70.3751,83.1863,12.8112,13,1.0,0.929262,0.096465
+V199,float32,numeric,numeric,70.3711,83.1863,12.8153,45,1.0,0.910801,0.094046
+V200,float32,numeric,numeric,70.3751,83.1863,12.8112,46,1.0,0.866104,0.096539
+V201,float32,numeric,numeric,70.3751,83.1863,12.8112,46,1.0,0.858314,0.096465
+V202,float32,numeric,numeric,70.3711,83.1863,12.8153,4676,0.0,0.788952,0.100429
+V203,float32,numeric,numeric,70.3711,83.1863,12.8153,6618,0.0,0.746028,0.098823
+V204,float32,numeric,numeric,70.3711,83.1863,12.8153,5669,0.0,0.764709,0.099896
+V205,float32,numeric,numeric,70.3711,83.1863,12.8153,1190,0.0,0.929222,0.094046
+V206,float32,numeric,numeric,70.3711,83.1863,12.8153,881,0.0,0.951364,0.094046
+V207,float32,numeric,numeric,70.3711,83.1863,12.8153,1745,0.0,0.902457,0.094046
+V208,float32,numeric,numeric,70.3751,83.1863,12.8112,1306,0.0,0.908737,0.093992
+V209,float32,numeric,numeric,70.3751,83.1863,12.8112,1672,0.0,0.900638,0.093992
+V210,float32,numeric,numeric,70.3751,83.1863,12.8112,1424,0.0,0.906833,0.093992
+V211,float32,numeric,numeric,70.3711,83.1863,12.8153,2981,0.0,0.886929,0.097258
+V212,float32,numeric,numeric,70.3711,83.1863,12.8153,3594,0.0,0.874578,0.096851
+V213,float32,numeric,numeric,70.3711,83.1863,12.8153,3344,0.0,0.879622,0.09708
+V214,float32,numeric,numeric,70.3711,83.1863,12.8153,1089,0.0,0.913867,0.094046
+V215,float32,numeric,numeric,70.3711,83.1863,12.8153,1322,0.0,0.899984,0.096053
+V216,float32,numeric,numeric,70.3711,83.1863,12.8153,1218,0.0,0.905065,0.094046
+V217,float32,numeric,numeric,71.7018,84.5402,12.8383,54,0.0,0.782018,0.107903
+V218,float32,numeric,numeric,71.7018,84.5402,12.8383,99,0.0,0.727199,0.109774
+V219,float32,numeric,numeric,71.7018,84.5402,12.8383,78,0.0,0.754744,0.108537
+V220,float32,numeric,numeric,69.8685,83.0085,13.14,24,0.0,0.943265,0.097918
+V221,float32,numeric,numeric,69.8685,83.0085,13.14,71,1.0,0.634934,0.112815
+V222,float32,numeric,numeric,69.8685,83.0085,13.14,71,1.0,0.620285,0.113643
+V223,float32,numeric,numeric,71.7018,84.5402,12.8383,17,0.0,0.93067,0.098761
+V224,float32,numeric,numeric,71.7018,84.5402,12.8383,77,0.0,0.873806,0.100928
+V225,float32,numeric,numeric,71.7018,84.5402,12.8383,34,0.0,0.902516,0.098761
+V226,float32,numeric,numeric,71.7018,84.5402,12.8383,27,0.0,0.941453,0.098761
+V227,float32,numeric,numeric,69.8685,83.0085,13.14,41,0.0,0.912788,0.097918
+V228,float32,numeric,numeric,71.7018,84.5402,12.8383,54,1.0,0.879333,0.110129
+V229,float32,numeric,numeric,71.7018,84.5402,12.8383,90,1.0,0.830546,0.111349
+V230,float32,numeric,numeric,71.7018,84.5402,12.8383,65,1.0,0.856616,0.109638
+V231,float32,numeric,numeric,71.7018,84.5402,12.8383,52,0.0,0.885482,0.105485
+V232,float32,numeric,numeric,71.7018,84.5402,12.8383,52,0.0,0.870324,0.105883
+V233,float32,numeric,numeric,71.7018,84.5402,12.8383,52,0.0,0.877728,0.105584
+V234,float32,numeric,numeric,69.8685,83.0085,13.14,117,0.0,0.870628,0.099827
+V235,float32,numeric,numeric,71.7018,84.5402,12.8383,16,0.0,0.913338,0.098761
+V236,float32,numeric,numeric,71.7018,84.5402,12.8383,29,0.0,0.898724,0.101591
+V237,float32,numeric,numeric,71.7018,84.5402,12.8383,17,0.0,0.906011,0.098761
+V238,float32,numeric,numeric,69.8685,83.0085,13.14,18,0.0,0.924215,0.097918
+V239,float32,numeric,numeric,69.8685,83.0085,13.14,18,0.0,0.922112,0.097918
+V240,float32,numeric,numeric,71.7018,84.5402,12.8383,5,1.0,0.999236,0.098761
+V241,float32,numeric,numeric,71.7018,84.5402,12.8383,4,1.0,0.999754,0.098761
+V242,float32,numeric,numeric,71.7018,84.5402,12.8383,19,1.0,0.95085,0.098761
+V243,float32,numeric,numeric,71.7018,84.5402,12.8383,41,1.0,0.932806,0.098761
+V244,float32,numeric,numeric,71.7018,84.5402,12.8383,20,1.0,0.951757,0.098761
+V245,float32,numeric,numeric,69.8685,83.0085,13.14,46,1.0,0.773581,0.105393
+V246,float32,numeric,numeric,71.7018,84.5402,12.8383,45,1.0,0.931486,0.098761
+V247,float32,numeric,numeric,71.7018,84.5402,12.8383,12,1.0,0.98769,0.098761
+V248,float32,numeric,numeric,71.7018,84.5402,12.8383,15,1.0,0.968714,0.098761
+V249,float32,numeric,numeric,71.7018,84.5402,12.8383,15,1.0,0.980596,0.098761
+V250,float32,numeric,numeric,69.8685,83.0085,13.14,14,1.0,0.800678,0.105393
+V251,float32,numeric,numeric,69.8685,83.0085,13.14,14,1.0,0.7977,0.105405
+V252,float32,numeric,numeric,71.7018,84.5402,12.8383,18,1.0,0.981787,0.098761
+V253,float32,numeric,numeric,71.7018,84.5402,12.8383,59,1.0,0.955096,0.098761
+V254,float32,numeric,numeric,71.7018,84.5402,12.8383,38,1.0,0.971121,0.098761
+V255,float32,numeric,numeric,69.8685,83.0085,13.14,34,1.0,0.795718,0.105393
+V256,float32,numeric,numeric,69.8685,83.0085,13.14,40,1.0,0.791366,0.105405
+V257,float32,numeric,numeric,71.7018,84.5402,12.8383,48,1.0,0.906128,0.098761
+V258,float32,numeric,numeric,71.7018,84.5402,12.8383,66,1.0,0.885119,0.103713
+V259,float32,numeric,numeric,69.8685,83.0085,13.14,63,1.0,0.73598,0.105393
+V260,float32,numeric,numeric,71.7018,84.5402,12.8383,8,1.0,0.906464,0.099286
+V261,float32,numeric,numeric,71.7018,84.5402,12.8383,40,1.0,0.866829,0.099298
+V262,float32,numeric,numeric,71.7018,84.5402,12.8383,21,1.0,0.888562,0.099365
+V263,float32,numeric,numeric,71.7018,84.5402,12.8383,4747,0.0,0.782018,0.104378
+V264,float32,numeric,numeric,71.7018,84.5402,12.8383,6290,0.0,0.727199,0.102538
+V265,float32,numeric,numeric,71.7018,84.5402,12.8383,5450,0.0,0.754744,0.103493
+V266,float32,numeric,numeric,71.7018,84.5402,12.8383,1088,0.0,0.93067,0.098761
+V267,float32,numeric,numeric,71.7018,84.5402,12.8383,1891,0.0,0.873806,0.09927
+V268,float32,numeric,numeric,71.7018,84.5402,12.8383,1425,0.0,0.902516,0.098761
+V269,float32,numeric,numeric,71.7018,84.5402,12.8383,119,0.0,0.98325,0.098761
+V270,float32,numeric,numeric,69.8685,83.0085,13.14,1199,0.0,0.914149,0.097918
+V271,float32,numeric,numeric,69.8685,83.0085,13.14,1424,0.0,0.910186,0.097918
+V272,float32,numeric,numeric,69.8685,83.0085,13.14,1299,0.0,0.912788,0.097918
+V273,float32,numeric,numeric,71.7018,84.5402,12.8383,3123,0.0,0.885482,0.102651
+V274,float32,numeric,numeric,71.7018,84.5402,12.8383,3671,0.0,0.870324,0.101742
+V275,float32,numeric,numeric,71.7018,84.5402,12.8383,3418,0.0,0.877728,0.102137
+V276,float32,numeric,numeric,71.7018,84.5402,12.8383,1103,0.0,0.913338,0.098761
+V277,float32,numeric,numeric,71.7018,84.5402,12.8383,1271,0.0,0.898724,0.101654
+V278,float32,numeric,numeric,71.7018,84.5402,12.8383,1195,0.0,0.906011,0.098761
+V279,float32,numeric,numeric,0.0044,0.0,-0.0044,53,0.0,0.838271,0.000277
+V280,float32,numeric,numeric,0.0044,0.0,-0.0044,131,0.0,0.731783,0.001398
+V281,float32,numeric,numeric,0.0015,0.0,-0.0015,23,0.0,0.952834,3.7e-05
+V282,float32,numeric,numeric,0.0015,0.0,-0.0015,33,1.0,0.565071,0.003303
+V283,float32,numeric,numeric,0.0015,0.0,-0.0015,39,1.0,0.515685,0.00492
+V284,float32,numeric,numeric,0.0044,0.0,-0.0044,10,0.0,0.928528,0.000163
+V285,float32,numeric,numeric,0.0044,0.0,-0.0044,92,0.0,0.635753,0.006416
+V286,float32,numeric,numeric,0.0044,0.0,-0.0044,5,0.0,0.971556,0.000163
+V287,float32,numeric,numeric,0.0044,0.0,-0.0044,31,0.0,0.807281,0.001137
+V288,float32,numeric,numeric,0.0015,0.0,-0.0015,9,0.0,0.846001,0.002761
+V289,float32,numeric,numeric,0.0015,0.0,-0.0015,10,0.0,0.841525,0.002754
+V290,float32,numeric,numeric,0.0044,0.0,-0.0044,54,1.0,0.940833,0.000163
+V291,float32,numeric,numeric,0.0044,0.0,-0.0044,121,1.0,0.807457,0.010131
+V292,float32,numeric,numeric,0.0044,0.0,-0.0044,89,1.0,0.896926,0.004909
+V293,float32,numeric,numeric,0.0044,0.0,-0.0044,54,0.0,0.923019,0.000163
+V294,float32,numeric,numeric,0.0044,0.0,-0.0044,209,0.0,0.875907,0.001453
+V295,float32,numeric,numeric,0.0044,0.0,-0.0044,132,0.0,0.902465,0.000163
+V296,float32,numeric,numeric,0.0015,0.0,-0.0015,60,0.0,0.9209,3.7e-05
+V297,float32,numeric,numeric,0.0044,0.0,-0.0044,13,0.0,0.957405,0.000163
+V298,float32,numeric,numeric,0.0044,0.0,-0.0044,44,0.0,0.928162,0.000163
+V299,float32,numeric,numeric,0.0044,0.0,-0.0044,24,0.0,0.946518,0.000163
+V300,float32,numeric,numeric,0.0015,0.0,-0.0015,12,0.0,0.966739,3.7e-05
+V301,float32,numeric,numeric,0.0015,0.0,-0.0015,12,0.0,0.963945,3.7e-05
+V302,float32,numeric,numeric,0.0044,0.0,-0.0044,11,0.0,0.702218,0.093629
+V303,float32,numeric,numeric,0.0044,0.0,-0.0044,14,0.0,0.701031,0.092402
+V304,float32,numeric,numeric,0.0044,0.0,-0.0044,11,0.0,0.701613,0.092902
+V305,float32,numeric,numeric,0.0044,0.0,-0.0044,2,1.0,0.999989,0.000163
+V306,float32,numeric,numeric,0.0044,0.0,-0.0044,8058,0.0,0.838271,0.000285
+V307,float32,numeric,numeric,0.0044,0.0,-0.0044,20628,0.0,0.569882,0.004796
+V308,float32,numeric,numeric,0.0044,0.0,-0.0044,12052,0.0,0.731783,0.000371
+V309,float32,numeric,numeric,0.0044,0.0,-0.0044,2339,0.0,0.928528,0.000163
+V310,float32,numeric,numeric,0.0044,0.0,-0.0044,11107,0.0,0.635753,0.004776
+V311,float32,numeric,numeric,0.0044,0.0,-0.0044,1647,0.0,0.971556,0.000163
+V312,float32,numeric,numeric,0.0044,0.0,-0.0044,4531,0.0,0.807281,0.000956
+V313,float32,numeric,numeric,0.0015,0.0,-0.0015,3112,0.0,0.846001,0.001935
+V314,float32,numeric,numeric,0.0015,0.0,-0.0015,6448,0.0,0.819939,0.00147
+V315,float32,numeric,numeric,0.0015,0.0,-0.0015,3906,0.0,0.841525,0.001792
+V316,float32,numeric,numeric,0.0044,0.0,-0.0044,4678,0.0,0.923019,0.000163
+V317,float32,numeric,numeric,0.0044,0.0,-0.0044,8205,0.0,0.875907,0.001416
+V318,float32,numeric,numeric,0.0044,0.0,-0.0044,6348,0.0,0.902465,0.000163
+V319,float32,numeric,numeric,0.0044,0.0,-0.0044,2463,0.0,0.957405,0.000163
+V320,float32,numeric,numeric,0.0044,0.0,-0.0044,3366,0.0,0.928162,0.000163
+V321,float32,numeric,numeric,0.0044,0.0,-0.0044,2840,0.0,0.946518,0.000163
+V322,float32,numeric,numeric,79.6868,92.9658,13.279,33,0.0,0.833451,0.166932
+V323,float32,numeric,numeric,79.6868,92.9658,13.279,50,0.0,0.784672,0.172636
+V324,float32,numeric,numeric,79.6868,92.9658,13.279,34,0.0,0.805825,0.169721
+V325,float32,numeric,numeric,79.6868,92.9658,13.279,8,0.0,0.963123,0.161289
+V326,float32,numeric,numeric,79.6868,92.9658,13.279,45,0.0,0.913822,0.161289
+V327,float32,numeric,numeric,79.6868,92.9658,13.279,19,0.0,0.937282,0.161289
+V328,float32,numeric,numeric,79.6868,92.9658,13.279,16,0.0,0.919376,0.161289
+V329,float32,numeric,numeric,79.6868,92.9658,13.279,25,0.0,0.908575,0.161289
+V330,float32,numeric,numeric,79.6868,92.9658,13.279,16,0.0,0.91366,0.161289
+V331,float32,numeric,numeric,79.6868,92.9658,13.279,318,0.0,0.833451,0.165121
+V332,float32,numeric,numeric,79.6868,92.9658,13.279,730,0.0,0.784672,0.171353
+V333,float32,numeric,numeric,79.6868,92.9658,13.279,488,0.0,0.805825,0.165368
+V334,float32,numeric,numeric,79.6868,92.9658,13.279,111,0.0,0.963123,0.161289
+V335,float32,numeric,numeric,79.6868,92.9658,13.279,434,0.0,0.913822,0.161289
+V336,float32,numeric,numeric,79.6868,92.9658,13.279,233,0.0,0.937282,0.161289
+V337,float32,numeric,numeric,79.6868,92.9658,13.279,137,0.0,0.919376,0.161289
+V338,float32,numeric,numeric,79.6868,92.9658,13.279,197,0.0,0.908575,0.161289
+V339,float32,numeric,numeric,79.6868,92.9658,13.279,161,0.0,0.91366,0.161289
+id_01,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,69.3593,82.841,13.4817,59,-5.0,0.579326,0.118964
+id_02,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,70.0736,83.1846,13.111,71166,46347.0,7.3e-05,0.145183
+id_03,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,86.5352,91.4137,4.8785,22,0.0,0.959439,0.024718
+id_04,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,86.5352,91.4137,4.8785,15,0.0,0.99105,0.024625
+id_05,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,70.8832,83.612,12.7288,84,0.0,0.683365,0.098774
+id_06,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,70.8832,83.612,12.7288,98,0.0,0.684724,0.09627
+id_07,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,98.8919,99.347,0.4551,74,0.0,0.064463,0.002709
+id_08,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,98.8919,99.347,0.4551,92,-100.0,0.102479,0.002599
+id_09,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,84.5051,90.6427,6.1376,36,0.0,0.93038,0.035512
+id_10,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,84.5051,90.6427,6.1376,54,0.0,0.97019,0.035259
+id_11,float32,numeric_id_continuous,continuous/count id_ metric -> keep numeric,70.033,83.1846,13.1516,328,100.0,0.938382,0.098624
+id_12,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",69.3593,82.841,13.4817,2,NotFound,0.865545,0.102117
+id_13,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",74.0022,84.0667,10.0645,47,52.0,0.480359,1.512058
+id_14,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",80.352,92.9658,12.6138,25,-300.0,0.537221,0.150165
+id_15,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,3,New,0.467889,0.103479
+id_16,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",72.0883,84.6325,12.5442,2,NotFound,0.517592,0.100051
+id_17,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",70.3114,83.3521,13.0408,97,166.0,0.65541,0.163525
+id_18,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",90.5139,94.5282,4.0143,16,15.0,0.526586,0.027148
+id_19,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",70.3179,83.359,13.041,483,266.0,0.111043,0.18675
+id_20,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",70.3198,83.3521,13.0324,327,507.0,0.157392,0.16375
+id_21,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",98.8916,99.3419,0.4503,365,252.0,0.494712,0.007424
+id_22,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",98.8901,99.3419,0.4518,18,14.0,0.929703,0.002961
+id_23,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",98.8901,99.3419,0.4518,3,IP_PROXY:TRANSPARENT,0.669307,0.002409
+id_24,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",98.9755,99.3915,0.416,8,11.0,0.555595,0.003436
+id_25,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",98.8949,99.347,0.4521,272,321.0,0.48757,0.008425
+id_26,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",98.8905,99.3419,0.4514,76,161.0,0.154837,0.006873
+id_27,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",98.8901,99.3419,0.4518,2,Found,0.99835,0.002461
+id_28,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,Found,0.530314,0.09954
+id_29,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,Found,0.517064,0.100087
+id_30,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",80.8223,93.4291,12.6067,69,Windows 10,0.258256,0.23454
+id_31,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.1154,83.2479,13.1325,97,chrome 63.0,0.251308,1.038768
+id_32,float32,categorical_numeric_id_code,"numeric id_ code -> treat as categorical (embedding index 0=missing, 1=unseen)",80.8212,93.4,12.5788,4,24.0,0.659937,0.153571
+id_33,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",82.1861,93.8632,11.6772,158,1920x1080,0.231473,0.146644
+id_34,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",80.8018,93.4068,12.605,4,match_status:2,0.753124,0.153059
+id_35,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,T,0.64013,0.156559
+id_36,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,F,0.944567,0.098907
+id_37,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,T,0.773548,0.10256
+id_38,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.033,83.1846,13.1516,2,T,0.629422,0.245958
+DeviceType,string,categorical_low_card_string,"string categorical -> embedding index (0=missing, 1=unseen)",70.0813,83.1966,13.1153,2,desktop,0.62204,0.100368
+DeviceInfo,string,categorical_high_card_string,log1p(train frequency),73.9275,86.5316,12.6042,1316,Windows,0.399829,0.147109
