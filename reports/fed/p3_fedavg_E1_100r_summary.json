@@ -1,0 +1,13 @@
+{
+  "max_rounds": 100,
+  "patience": 8,
+  "local_epochs": 1,
+  "pr_auc_mean": 0.5312522740099537,
+  "pr_auc_std": 0.00934900938472695,
+  "roc_auc_mean": 0.8729328585215638,
+  "roc_auc_std": 0.0015453968541137156,
+  "rec1fpr_mean": 0.4545311268715524,
+  "rec1fpr_std": 0.01449874941794411,
+  "best_round_mean": 31.0,
+  "sec_per_round_mean": 7.737704501492099
+}
