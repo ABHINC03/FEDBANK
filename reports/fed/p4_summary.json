@@ -1,0 +1,80 @@
+{
+  "mild_reference": {
+    "split_scheme": "mild_bank_id",
+    "centralized_pr_auc_mean": 0.534820372046751,
+    "local_only_pooled_pr_auc_mean": 0.45316788111805795,
+    "fedavg_e1_pr_auc_mean": 0.5312522740099537,
+    "cross_bank_edge_loss_share": 0.0
+  },
+  "fedprox_drop_threshold": 0.02,
+  "fed_median_diffs_vs_pooled_v1": {
+    "label_dirichlet_a1.0": {
+      "n_medians_changed": 13,
+      "max_median_abs_diff": 581.5,
+      "log1p_symmetric_diff": []
+    },
+    "label_dirichlet_a0.3": {
+      "n_medians_changed": 15,
+      "max_median_abs_diff": 786.0,
+      "log1p_symmetric_diff": []
+    },
+    "feature_ProductCD": {
+      "n_medians_changed": 24,
+      "max_median_abs_diff": 2949.0,
+      "log1p_symmetric_diff": []
+    }
+  },
+  "strong_splits": [
+    {
+      "split_scheme": "label_dirichlet_a1.0",
+      "train_fraud_rate_min": 0.025772260336128353,
+      "train_fraud_rate_max": 0.05693069306930693,
+      "cross_bank_edge_loss_share": 0.0,
+      "fedavg_e1_pr_auc_mean": 0.5333142957194167,
+      "fedavg_e1_pr_auc_std": 0.008254510797366246,
+      "fedavg_e1_roc_auc_mean": 0.8669733768454003,
+      "fedavg_e1_rec1fpr_mean": 0.4614657210401891,
+      "local_only_pooled_pr_auc_mean": 0.4215954583981407,
+      "local_only_pooled_pr_auc_std": 0.0036449473697690734,
+      "centralized_pr_auc_ref": 0.534820372046751,
+      "drop_vs_mild_fedavg": -0.0020620217094630133,
+      "fedprox_triggered": false,
+      "fedprox_results_json": "",
+      "split_meta": "{\"scheme\": \"card_dirichlet_label_skew\", \"alpha\": 1.0, \"seed\": 42, \"attempt_used\": 1, \"dirichlet_p_nonfraud_cards\": [0.3209295336826644, 0.31184991834785514, 0.3183335399314935, 0.03734877698258621, 0.01153823105540079], \"dirichlet_p_fraud_cards\": [0.2042326778882121, 0.198229417810924, 0.4392515132217517, 0.01114814236133603, 0.14713824871777617], \"n_train_cards\": 10834, \"n_train_fraud_cards\": 1058}"
+    },
+    {
+      "split_scheme": "label_dirichlet_a0.3",
+      "train_fraud_rate_min": 0.01182475854724395,
+      "train_fraud_rate_max": 0.04513484882691072,
+      "cross_bank_edge_loss_share": 0.0,
+      "fedavg_e1_pr_auc_mean": 0.5285247220890826,
+      "fedavg_e1_pr_auc_std": 0.004883926122285976,
+      "fedavg_e1_roc_auc_mean": 0.8710935757509182,
+      "fedavg_e1_rec1fpr_mean": 0.4523246650906225,
+      "local_only_pooled_pr_auc_mean": 0.40485429661721845,
+      "local_only_pooled_pr_auc_std": 0.002125961109547312,
+      "centralized_pr_auc_ref": 0.534820372046751,
+      "drop_vs_mild_fedavg": 0.002727551920871041,
+      "fedprox_triggered": false,
+      "fedprox_results_json": "",
+      "split_meta": "{\"scheme\": \"card_dirichlet_label_skew\", \"alpha\": 0.3, \"seed\": 42, \"attempt_used\": 1, \"dirichlet_p_nonfraud_cards\": [0.27266659286694794, 0.47247782654461834, 0.00023229668883949112, 0.2539753371460556, 0.0006479467535386441], \"dirichlet_p_fraud_cards\": [0.033498497319386214, 0.2108063153250497, 0.060804063969767, 0.12817218709045525, 0.5667189362953419], \"n_train_cards\": 10834, \"n_train_fraud_cards\": 1058}"
+    },
+    {
+      "split_scheme": "feature_ProductCD",
+      "train_fraud_rate_min": 0.02019798990639693,
+      "train_fraud_rate_max": 0.1068545244848976,
+      "cross_bank_edge_loss_share": 0.12155580783680577,
+      "fedavg_e1_pr_auc_mean": 0.4539417342306054,
+      "fedavg_e1_pr_auc_std": 0.026698742272490826,
+      "fedavg_e1_roc_auc_mean": 0.8528498761714552,
+      "fedavg_e1_rec1fpr_mean": 0.39180457052797474,
+      "local_only_pooled_pr_auc_mean": 0.17824620755060672,
+      "local_only_pooled_pr_auc_std": 0.029906162565380062,
+      "centralized_pr_auc_ref": 0.534820372046751,
+      "drop_vs_mild_fedavg": 0.07731053977934826,
+      "fedprox_triggered": true,
+      "fedprox_results_json": "{\"mu_0.01\": {\"pr_auc_mean\": 0.45420044283804256, \"pr_auc_std\": 0.026582740692064816, \"roc_auc_mean\": 0.8508016057845026, \"rec1fpr_mean\": 0.3963750985027581}, \"mu_0.1\": {\"pr_auc_mean\": 0.4818304504438588, \"pr_auc_std\": 0.0042942819433512, \"roc_auc_mean\": 0.8650906714525188, \"rec1fpr_mean\": 0.4004728132387707}}",
+      "split_meta": "{\"scheme\": \"product_cd_feature_skew\", \"mapping\": {\"W\": 0, \"C\": 1, \"H\": 2, \"R\": 3, \"S\": 4}}"
+    }
+  ]
+}
