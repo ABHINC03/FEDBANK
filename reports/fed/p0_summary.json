@@ -1,0 +1,65 @@
+{
+  "version": "v1-fed",
+  "config_sha256": "6957265e17dfa1eed107ff15957efef57927f69071e5cfe1410988214ff818d8",
+  "v1_data_sha256": "0eaa5d763058536bf2201fca55f1fcafc978c00b60b047be4c34d1394e3236fe",
+  "v1_fed_data_sha256": "519799233216c4f1e40741e98dede9f09b2a2877c8056364cf52c53e1b3c38c9",
+  "n_banks": 5,
+  "bank_train_rows": [
+    58529,
+    54199,
+    48723,
+    50361,
+    61188
+  ],
+  "X_cat_exact_equal_to_v1": true,
+  "X_num_max_abs_diff": 0.18174079060554504,
+  "X_num_mean_abs_diff": 0.001900136237964034,
+  "param_diff_summary": {
+    "exact_freq_map_max_abs_diff": 0.0,
+    "vocab_mismatches": 0,
+    "missing_patterns_exact_match": true,
+    "missing_patterns_count": 41,
+    "exact_with_pooled_medians": {
+      "max_mean_abs_diff": 5.684341886080802e-14,
+      "max_std_abs_diff": 2.842170943040401e-14,
+      "log1p_symmetric_diff": []
+    },
+    "v1_fed_vs_v1_approx_medians": {
+      "max_median_abs_diff": 6508.0,
+      "max_median_abs_diff_col": "id_02",
+      "max_median_rel_diff": 0.2,
+      "n_medians_changed": 13,
+      "max_mean_abs_diff": 2.0682344322344193,
+      "max_mean_abs_diff_col": "D2",
+      "max_std_abs_diff": 0.6655443153738076,
+      "max_std_abs_diff_col": "D4",
+      "log1p_only_in_pooled": [],
+      "log1p_only_in_fed": [],
+      "n_log1p_pooled": 264,
+      "n_log1p_fed": 264
+    }
+  },
+  "lgbm_val_comparison": {
+    "v1": {
+      "pr_auc_mean": 0.588998523459242,
+      "pr_auc_std": 0.00218887942167885,
+      "roc_auc_mean": 0.9168473694828411,
+      "roc_auc_std": 0.0005047418813794012,
+      "recall_at_1pct_fpr_mean": 0.5022852639873916,
+      "recall_at_1pct_fpr_std": 0.002729788506806745
+    },
+    "v1-fed": {
+      "pr_auc_mean": 0.5912253921763138,
+      "pr_auc_std": 0.0013188729142111038,
+      "roc_auc_mean": 0.9176171336415403,
+      "roc_auc_std": 0.0012852528288459458,
+      "recall_at_1pct_fpr_mean": 0.5051221434200157,
+      "recall_at_1pct_fpr_std": 0.0034204151953050803
+    }
+  },
+  "simplifications": [
+    "Feature selection (D5_K100 column list & order), constant/duplicate cleaning, and V-column correlation pruning were reused from pooled v1.",
+    "Banks are simulated by deterministic hashlib hash of card1 (bank_id 0..4) on IEEE-CIS data.",
+    "Imputation medians are approximated via weighted median of bank-local medians."
+  ]
+}
