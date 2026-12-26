@@ -1,0 +1,66 @@
+{
+  "mechanism": "record-level Opacus DP-SGD (per-sample clip + Poisson sampling)",
+  "model": "BaselineMLP only (NOT CausalGAT)",
+  "scope_statement": "This record-level DP-SGD protects individual transactions within each bank. It is NOT applied to CausalGAT because neighbor sampling creates cross-record dependencies that break the per-record privacy assumption.",
+  "fixed_rounds": 20,
+  "batch_size": 1024,
+  "max_grad_norm": 1.0,
+  "delta": 1e-05,
+  "summary": [
+    {
+      "method": "FedAvg-MLP_nonDP",
+      "noise_multiplier": NaN,
+      "final_pr_auc_mean": 0.5180851323924935,
+      "final_pr_auc_std": 0.0005043263804514398,
+      "final_roc_auc_mean": 0.8675342833621688,
+      "final_rec1fpr_mean": 0.4394011032308905,
+      "eps_min_bank": Infinity,
+      "eps_mean_bank": Infinity,
+      "eps_max_bank": Infinity
+    },
+    {
+      "method": "FedAvg-MLP_Opacus_nm0.5",
+      "noise_multiplier": 0.5,
+      "final_pr_auc_mean": 0.454636150911033,
+      "final_pr_auc_std": 0.004280603932649418,
+      "final_roc_auc_mean": 0.8520975509403472,
+      "final_rec1fpr_mean": 0.3791962174940899,
+      "eps_min_bank": 25.46625585577897,
+      "eps_mean_bank": 26.77369617589694,
+      "eps_max_bank": 27.926350618941104
+    },
+    {
+      "method": "FedAvg-MLP_Opacus_nm1.0",
+      "noise_multiplier": 1.0,
+      "final_pr_auc_mean": 0.4216677604614567,
+      "final_pr_auc_std": 0.001983849180649223,
+      "final_roc_auc_mean": 0.8417800829362303,
+      "final_rec1fpr_mean": 0.35319148936170214,
+      "eps_min_bank": 3.897412220535911,
+      "eps_mean_bank": 4.195290189191513,
+      "eps_max_bank": 4.472378715096696
+    },
+    {
+      "method": "FedAvg-MLP_Opacus_nm2.0",
+      "noise_multiplier": 2.0,
+      "final_pr_auc_mean": 0.3890357906744654,
+      "final_pr_auc_std": 0.0029085275811460056,
+      "final_roc_auc_mean": 0.839030378575527,
+      "final_rec1fpr_mean": 0.3216706067769898,
+      "eps_min_bank": 1.3214258664555432,
+      "eps_mean_bank": 1.4179184329514254,
+      "eps_max_bank": 1.5068373454948718
+    },
+    {
+      "method": "FedAvg-MLP_Opacus_nm4.0",
+      "noise_multiplier": 4.0,
+      "final_pr_auc_mean": 0.34813821660682026,
+      "final_pr_auc_std": 0.0036963357266469278,
+      "final_roc_auc_mean": 0.8287020877588386,
+      "final_rec1fpr_mean": 0.28857368006304174,
+      "eps_min_bank": 0.5789609785009221,
+      "eps_mean_bank": 0.6199286298247637,
+      "eps_max_bank": 0.6577204458811489
+    }
+  ]
+}

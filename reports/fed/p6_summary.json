@@ -1,0 +1,175 @@
+{
+  "clip_c": 4.5,
+  "raw_median_honest_update_norm_p3": 4.484926930222161,
+  "fixed_rounds": 30,
+  "rounds_justification": "Matches P3 FedAvg E=1 mean best round (31.0: [19, 33, 41]) with no val early stopping.",
+  "delta": 1e-05,
+  "adjacency": "add/remove one bank (sensitivity = C on sum, C/M on uniform average)",
+  "sampling_amplification": false,
+  "clip_only_note": "Clip-only sigma=0.0 (0.5207 \u00b1 0.0123) matches P5 honest FedAvg last-round (0.5208); the 0.0106 gap vs P3 FedAvg E=1 (0.5313) is last-round vs best-round, not clipping.",
+  "central_epsilon_assumption": "eps_central in the DP-FedAvg table (sigma * sqrt(5)) assumes secure aggregation so the server never sees individual bank updates. For DP+FLTrust, only eps_local (sigma) is reported because the server inspects each individual client update.",
+  "privacy_scope_note": "Bank-level DP protects a bank's participation (all-or-none inclusion of one bank), NOT individual customers or transactions. With only 5 banks and full participation every round, noise required for small epsilon is large and degrades utility sharply.",
+  "opacus_record_level_mlp": "executed separately in .venv-opacus (see reports/fed/p6_opacus_mlp_summary.csv)",
+  "dp_fedavg_summary": [
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.0,
+      "eps_central": Infinity,
+      "eps_local": Infinity,
+      "final_pr_auc_mean": 0.5206629470191667,
+      "final_pr_auc_std": 0.01231995875309601,
+      "final_roc_auc_mean": 0.8701629662053345,
+      "final_rec1fpr_mean": 0.4509062253743104,
+      "clip_hit_rate_mean": 0.4822222222222223
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.001,
+      "eps_central": 3031145.682392895,
+      "eps_local": 15151145.682392897,
+      "final_pr_auc_mean": 0.5159322521296873,
+      "final_pr_auc_std": 0.016567341142481932,
+      "final_roc_auc_mean": 0.870198556823225,
+      "final_rec1fpr_mean": 0.4504334121355398,
+      "clip_hit_rate_mean": 0.5222222222222223
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.003,
+      "eps_central": 337812.3490595615,
+      "eps_local": 1684479.015726228,
+      "final_pr_auc_mean": 0.521005693983119,
+      "final_pr_auc_std": 0.004919341983248607,
+      "final_roc_auc_mean": 0.8703911201506194,
+      "final_rec1fpr_mean": 0.44854215918045703,
+      "clip_hit_rate_mean": 0.5244444444444444
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.01,
+      "eps_central": 31170.724316250977,
+      "eps_local": 152645.68239289487,
+      "final_pr_auc_mean": 0.508169954638715,
+      "final_pr_auc_std": 0.001447756774926252,
+      "final_roc_auc_mean": 0.8711128063682972,
+      "final_rec1fpr_mean": 0.43467297084318357,
+      "clip_hit_rate_mean": 0.791111111111111
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.03,
+      "eps_central": 3721.372596322553,
+      "eps_local": 17545.909438724728,
+      "final_pr_auc_mean": 0.43702655092443515,
+      "final_pr_auc_std": 0.011837730507195552,
+      "final_roc_auc_mean": 0.8564062364500838,
+      "final_rec1fpr_mean": 0.35224586288416077,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.1,
+      "eps_central": 414.8441163168274,
+      "eps_local": 1759.4697407920978,
+      "final_pr_auc_mean": 0.06827031186004782,
+      "final_pr_auc_std": 0.006460233722887992,
+      "final_roc_auc_mean": 0.6353616687256425,
+      "final_rec1fpr_mean": 0.01954294720252167,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.2,
+      "eps_central": 131.65504083563388,
+      "eps_local": 503.62057891608515,
+      "final_pr_auc_mean": 0.07493135481476636,
+      "final_pr_auc_std": 0.01588703934391217,
+      "final_roc_auc_mean": 0.6247964667653774,
+      "final_rec1fpr_mean": 0.043498817966903074,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 0.5,
+      "eps_central": 34.09676795661002,
+      "eps_local": 110.54079971961602,
+      "final_pr_auc_mean": 0.06599102176935072,
+      "final_pr_auc_std": 0.003183522876816931,
+      "final_roc_auc_mean": 0.6314884113518503,
+      "final_rec1fpr_mean": 0.019858156028368795,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 1.0,
+      "eps_central": 13.774690343621115,
+      "eps_local": 39.79316581480022,
+      "final_pr_auc_mean": 0.05108274404534711,
+      "final_pr_auc_std": 0.012944989216413105,
+      "final_roc_auc_mean": 0.5848955002521573,
+      "final_rec1fpr_mean": 0.0,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 2.0,
+      "eps_central": 5.978605331553042,
+      "eps_local": 15.850150283823119,
+      "final_pr_auc_mean": 0.052330889577433315,
+      "final_pr_auc_std": 0.01401495529282614,
+      "final_roc_auc_mean": 0.5775463045943915,
+      "final_rec1fpr_mean": 0.0,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 4.0,
+      "eps_central": 2.7138874151835974,
+      "eps_local": 6.813185191944157,
+      "final_pr_auc_mean": 0.041915160490354396,
+      "final_pr_auc_std": 0.015746482599717754,
+      "final_roc_auc_mean": 0.5025821436310495,
+      "final_rec1fpr_mean": 0.0,
+      "clip_hit_rate_mean": 1.0
+    },
+    {
+      "method": "DP-FedAvg",
+      "sigma": 8.0,
+      "eps_central": 1.2629143260823459,
+      "eps_local": 3.0753311606880684,
+      "final_pr_auc_mean": 0.04227042707017947,
+      "final_pr_auc_std": 0.015371869950903911,
+      "final_roc_auc_mean": 0.5134346364801877,
+      "final_rec1fpr_mean": 0.0,
+      "clip_hit_rate_mean": 1.0
+    }
+  ],
+  "dp_fltrust_summary": [
+    {
+      "method": "DP+FLTrust",
+      "attack": "sign_flip_scaled",
+      "n_malicious": 2,
+      "sigma": 0.5,
+      "eps_local": 110.54079971961602,
+      "final_pr_auc_mean": 0.07540481037924349,
+      "final_pr_auc_std": 0.008291646359560463,
+      "final_roc_auc_mean": 0.672535763043575,
+      "final_rec1fpr_mean": 0.027423167848699765,
+      "mean_trust_honest": 0.0009838729470256927,
+      "mean_trust_malicious": 0.0
+    },
+    {
+      "method": "DP+FLTrust",
+      "attack": "sign_flip_scaled",
+      "n_malicious": 2,
+      "sigma": 1.0,
+      "eps_local": 39.79316581480022,
+      "final_pr_auc_mean": 0.07133114191953054,
+      "final_pr_auc_std": 0.008154072918610242,
+      "final_roc_auc_mean": 0.6596842405300215,
+      "final_rec1fpr_mean": 0.023325453112687158,
+      "mean_trust_honest": 0.0007910850634901823,
+      "mean_trust_malicious": 0.0
+    }
+  ]
+}
