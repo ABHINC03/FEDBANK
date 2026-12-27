@@ -1,0 +1,79 @@
+{
+  "device": "cuda",
+  "simulation_backend": "plain PyTorch (framework-independent client/server functions)",
+  "global_pos_weight": 5.387921649671881,
+  "total_pos_train": 9091,
+  "total_neg_train": 263909,
+  "optimizer_reset_each_round": true,
+  "p2_references": {
+    "centralized_gat_val_pr_auc": 0.534820372046751,
+    "local_only_gat_pooled_val_pr_auc": 0.45316788111805795
+  },
+  "hyperparams": {
+    "d_model": 128,
+    "n_layers": 3,
+    "n_heads": 4,
+    "n_etypes": 5,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 1024,
+    "max_rounds": 50,
+    "patience": 8,
+    "grad_clip": 1.0,
+    "fanouts": [
+      10,
+      5,
+      3
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "summary": [
+    {
+      "setting": "FedAvg_E1",
+      "local_epochs": 1,
+      "pooled_val_pr_auc_mean": 0.5312522740099537,
+      "pooled_val_pr_auc_std": 0.00934900938472695,
+      "pooled_val_roc_auc_mean": 0.8729328585215638,
+      "pooled_val_roc_auc_std": 0.0015453968541137156,
+      "pooled_val_rec1fpr_mean": 0.4545311268715524,
+      "pooled_val_rec1fpr_std": 0.01449874941794411,
+      "gap_vs_centralized": -0.0035680980367973625,
+      "gap_vs_local_only": 0.07808439289189573,
+      "best_round_mean": 31.0,
+      "sec_per_round_mean": 10.094304549396176,
+      "peak_gpu_mb_max": 930.55322265625,
+      "peak_ram_mb_max": 1981.1640625,
+      "bank_0_val_pr_auc_mean": 0.5301963089197029,
+      "bank_1_val_pr_auc_mean": 0.5811189969079856,
+      "bank_2_val_pr_auc_mean": 0.5215379077167771,
+      "bank_3_val_pr_auc_mean": 0.5383935367391955,
+      "bank_4_val_pr_auc_mean": 0.47631718285545577
+    },
+    {
+      "setting": "FedAvg_E3",
+      "local_epochs": 3,
+      "pooled_val_pr_auc_mean": 0.5211433482008138,
+      "pooled_val_pr_auc_std": 0.004735290107960348,
+      "pooled_val_roc_auc_mean": 0.8612488916365192,
+      "pooled_val_roc_auc_std": 0.0048951824921672086,
+      "pooled_val_rec1fpr_mean": 0.453585500394011,
+      "pooled_val_rec1fpr_std": 0.012149859021092554,
+      "gap_vs_centralized": -0.013677023845937275,
+      "gap_vs_local_only": 0.06797546708275581,
+      "best_round_mean": 11.333333333333334,
+      "sec_per_round_mean": 18.19302496111098,
+      "peak_gpu_mb_max": 936.85498046875,
+      "peak_ram_mb_max": 1981.1640625,
+      "bank_0_val_pr_auc_mean": 0.5141197283532882,
+      "bank_1_val_pr_auc_mean": 0.5747785843521006,
+      "bank_2_val_pr_auc_mean": 0.5097931256482081,
+      "bank_3_val_pr_auc_mean": 0.5412092835721917,
+      "bank_4_val_pr_auc_mean": 0.45180641264447674
+    }
+  ]
+}

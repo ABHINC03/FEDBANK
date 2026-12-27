@@ -1,0 +1,185 @@
+{
+  "source_graph_v1_file_sha256": "1cff0b38c2a530999bbb1982b4a2b3bae759fe48ae7b1898cb273fbbb55d3a7c",
+  "edge_loss_overall": {
+    "n_nodes": 590540,
+    "v1_total_entity_edges": 5182928,
+    "kept_same_bank_edges": 5182928,
+    "removed_cross_bank_edges": 0,
+    "cross_bank_loss_share": 0.0,
+    "by_split": {
+      "train": {
+        "v1_edges": 2017896,
+        "kept_same_bank": 2017896,
+        "removed_cross_bank": 0,
+        "loss_share": 0.0
+      },
+      "val": {
+        "v1_edges": 542527,
+        "kept_same_bank": 542527,
+        "removed_cross_bank": 0,
+        "loss_share": 0.0
+      },
+      "test": {
+        "v1_edges": 563427,
+        "kept_same_bank": 563427,
+        "removed_cross_bank": 0,
+        "loss_share": 0.0
+      },
+      "monitor": {
+        "v1_edges": 2059078,
+        "kept_same_bank": 2059078,
+        "removed_cross_bank": 0,
+        "loss_share": 0.0
+      }
+    }
+  },
+  "key_features_10_source": "data/processed/clean_unscaled.parquet (unscaled raw/engineered means)",
+  "key_features_10": [
+    "TransactionAmt",
+    "C1",
+    "C13",
+    "C14",
+    "D1",
+    "D2",
+    "D4",
+    "D15",
+    "id_02",
+    "amt_log"
+  ],
+  "overall_split_fraud_rates": {
+    "train": 0.0333003663003663,
+    "val": 0.036153846153846154,
+    "test": 0.03699145299145299,
+    "monitor": 0.03636680961404209
+  },
+  "flags": [
+    {
+      "bank_id": 1,
+      "split": "train",
+      "flag": "unusual_fraud_rate",
+      "value": 0.038727651801693755,
+      "overall_split_rate": 0.0333003663003663,
+      "abs_diff": 0.005427285501327456,
+      "rel_diff": 0.16297975380732543
+    },
+    {
+      "bank_id": 4,
+      "split": "train",
+      "flag": "unusual_fraud_rate",
+      "value": 0.02418774923187553,
+      "overall_split_rate": 0.0333003663003663,
+      "abs_diff": -0.009112617068490769,
+      "rel_diff": 0.27364915407523704
+    },
+    {
+      "bank_id": 1,
+      "split": "val",
+      "flag": "unusual_fraud_rate",
+      "value": 0.047882763909005706,
+      "overall_split_rate": 0.036153846153846154,
+      "abs_diff": 0.011728917755159551,
+      "rel_diff": 0.3244168740788812
+    },
+    {
+      "bank_id": 4,
+      "split": "val",
+      "flag": "unusual_fraud_rate",
+      "value": 0.023292273236282194,
+      "overall_split_rate": 0.036153846153846154,
+      "abs_diff": -0.01286157291756396,
+      "rel_diff": 0.35574563389006697
+    },
+    {
+      "bank_id": 3,
+      "split": "test",
+      "flag": "unusual_fraud_rate",
+      "value": 0.04294180511026911,
+      "overall_split_rate": 0.03699145299145299,
+      "abs_diff": 0.005950352118816123,
+      "rel_diff": 0.1608574856519146
+    },
+    {
+      "bank_id": 0,
+      "split": "monitor",
+      "flag": "unusual_fraud_rate",
+      "value": 0.030860422449075598,
+      "overall_split_rate": 0.03636680961404209,
+      "abs_diff": -0.00550638716496649,
+      "rel_diff": 0.1514124341234581
+    },
+    {
+      "bank_id": 1,
+      "split": "monitor",
+      "flag": "unusual_fraud_rate",
+      "value": 0.04218099569287038,
+      "overall_split_rate": 0.03636680961404209,
+      "abs_diff": 0.00581418607882829,
+      "rel_diff": 0.15987616567231938
+    },
+    {
+      "bank_id": 3,
+      "split": "monitor",
+      "flag": "unusual_fraud_rate",
+      "value": 0.043581549251958486,
+      "overall_split_rate": 0.03636680961404209,
+      "abs_diff": 0.007214739637916398,
+      "rel_diff": 0.1983880278332311
+    },
+    {
+      "bank_id": 4,
+      "split": "monitor",
+      "flag": "unusual_fraud_rate",
+      "value": 0.027666608665390637,
+      "overall_split_rate": 0.03636680961404209,
+      "abs_diff": -0.00870020094865145,
+      "rel_diff": 0.2392346494230854
+    }
+  ],
+  "bank_graphs": {
+    "0": {
+      "bank_id": 0,
+      "n_nodes": 126491,
+      "entity_edges": 1198025,
+      "isolated_share_all": 0.12082282533935221,
+      "mean_in_degree_all": 9.471227201935315,
+      "arrays_sha256": "dcce62af9727321f77879c009985fcf8b6821b46ef31902cda3bae1d933c4f5b",
+      "file_sha256": "4e2f37344fa95838e6d9fa12e74e2864ff46b4113705248a28a936f869d3be20"
+    },
+    "1": {
+      "bank_id": 1,
+      "n_nodes": 119288,
+      "entity_edges": 967983,
+      "isolated_share_all": 0.23933673127221514,
+      "mean_in_degree_all": 8.114672054188183,
+      "arrays_sha256": "5baf8503cd726e0fc86d82b7516b9654c1ffa82d033ec477a87d7786a8bd4567",
+      "file_sha256": "b28c4045d525109c0dfa3faa94b6e148e412ffa81b05a5770eb1523b3a3b2bd5"
+    },
+    "2": {
+      "bank_id": 2,
+      "n_nodes": 104399,
+      "entity_edges": 811540,
+      "isolated_share_all": 0.23023209034569297,
+      "mean_in_degree_all": 7.773446105805611,
+      "arrays_sha256": "f4f262c28176294e056fce3e1b8c75fed0d33c456df718ad1cace7c4bdf5b7dd",
+      "file_sha256": "9d04fe99f0d5aa2f3678b2ce4f61bb089aca1ca434ac06513ccc738f9e868eea"
+    },
+    "3": {
+      "bank_id": 3,
+      "n_nodes": 106420,
+      "entity_edges": 923875,
+      "isolated_share_all": 0.1737267430934035,
+      "mean_in_degree_all": 8.681403871452735,
+      "arrays_sha256": "f588b72dc54148774935bccd276a44f10c5ff0f83ab9265a0da7a9b8c38bd1c2",
+      "file_sha256": "c42135f6988f49bdde2edd49d0960598e68b70cc7e81532aed5e6c12693feff9"
+    },
+    "4": {
+      "bank_id": 4,
+      "n_nodes": 133942,
+      "entity_edges": 1281505,
+      "isolated_share_all": 0.1260246972570217,
+      "mean_in_degree_all": 9.567611354168221,
+      "arrays_sha256": "aaea8a024ed338a974167f16809bd8d1ab302fa07150a62b616fa698c9940e4f",
+      "file_sha256": "c27ba748b288d6a3483c5cf09abef8416257df46ec8f63e319233f4c73ccc0f5"
+    }
+  }
+}

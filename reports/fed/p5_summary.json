@@ -1,0 +1,254 @@
+{
+  "root_set": {
+    "n_rows": 2000,
+    "global_idx_start": 0,
+    "global_idx_end": 1999,
+    "dt_start": 86400,
+    "dt_end": 141447,
+    "fraud_count": 41,
+    "fraud_rate": 0.0205,
+    "removed_per_bank": {
+      "0": 384,
+      "1": 337,
+      "2": 341,
+      "3": 334,
+      "4": 604
+    }
+  },
+  "sign_flip_scale": -5.0,
+  "noise_scale_mult": 5.0,
+  "global_pos_weight_no_root": 5.380032656147681,
+  "summary": [
+    {
+      "attack": "honest",
+      "n_malicious": 0,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.5303762502236934,
+      "pr_auc_std": 0.011734516934117104,
+      "roc_auc_mean": 0.8709481749536163,
+      "rec1fpr_mean": 0.4598896769109535,
+      "last_pr_mean": 0.5207514086852667,
+      "best_round_mean": 31.333333333333332
+    },
+    {
+      "attack": "honest",
+      "n_malicious": 0,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.5014632101510678,
+      "pr_auc_std": 0.0031259908838269282,
+      "roc_auc_mean": 0.8699771168231356,
+      "rec1fpr_mean": 0.42458628841607565,
+      "last_pr_mean": 0.5004366056146735,
+      "best_round_mean": 42.0
+    },
+    {
+      "attack": "honest",
+      "n_malicious": 0,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.5347037810419778,
+      "pr_auc_std": 0.008797255574612273,
+      "roc_auc_mean": 0.8757209891776766,
+      "rec1fpr_mean": 0.46335697399527187,
+      "last_pr_mean": 0.519190200406542,
+      "best_round_mean": 35.666666666666664
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 1,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.4841731971582095,
+      "pr_auc_std": 0.03856127794379224,
+      "roc_auc_mean": 0.8689242978221675,
+      "rec1fpr_mean": 0.4176516942474389,
+      "last_pr_mean": 0.41413468124428904,
+      "best_round_mean": 13.333333333333334
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 1,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.502479130075959,
+      "pr_auc_std": 0.005597646722384255,
+      "roc_auc_mean": 0.8682224417810877,
+      "rec1fpr_mean": 0.42994483845547676,
+      "last_pr_mean": 0.5004405490903416,
+      "best_round_mean": 44.333333333333336
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 1,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.5040999185829065,
+      "pr_auc_std": 0.011721745964120045,
+      "roc_auc_mean": 0.8712124058725218,
+      "rec1fpr_mean": 0.43955870764381405,
+      "last_pr_mean": 0.4572215075353014,
+      "best_round_mean": 17.0
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 2,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.36028339773644474,
+      "pr_auc_std": 0.006977019883956008,
+      "roc_auc_mean": 0.8632530182530842,
+      "rec1fpr_mean": 0.36469661150512217,
+      "last_pr_mean": 0.21292026625408744,
+      "best_round_mean": 8.0
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 2,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.5011585717844546,
+      "pr_auc_std": 0.006415020419544214,
+      "roc_auc_mean": 0.8662031626678931,
+      "rec1fpr_mean": 0.42458628841607565,
+      "last_pr_mean": 0.49958760130668695,
+      "best_round_mean": 40.0
+    },
+    {
+      "attack": "label_flip",
+      "n_malicious": 2,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.3394753726899329,
+      "pr_auc_std": 0.031862582885861954,
+      "roc_auc_mean": 0.8599441920775307,
+      "rec1fpr_mean": 0.2991331757289204,
+      "last_pr_mean": 0.26824129152742365,
+      "best_round_mean": 7.666666666666667
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 1,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.059220546052854796,
+      "pr_auc_std": 0.008321695276682119,
+      "roc_auc_mean": 0.6474789114827679,
+      "rec1fpr_mean": 0.006934594168636721,
+      "last_pr_mean": 0.036153846153846154,
+      "best_round_mean": 7.333333333333333
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 1,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.5032058572323125,
+      "pr_auc_std": 0.0042217181312884195,
+      "roc_auc_mean": 0.8679943339557429,
+      "rec1fpr_mean": 0.42915681639085895,
+      "last_pr_mean": 0.5018497282959462,
+      "best_round_mean": 48.0
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 1,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.4988396940205506,
+      "pr_auc_std": 0.004721497992008936,
+      "roc_auc_mean": 0.8566149277807161,
+      "rec1fpr_mean": 0.4326241134751773,
+      "last_pr_mean": 0.4836221786643659,
+      "best_round_mean": 17.0
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 2,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.06106316675140275,
+      "pr_auc_std": 0.016341905003778984,
+      "roc_auc_mean": 0.628070338219182,
+      "rec1fpr_mean": 0.008195429472025216,
+      "last_pr_mean": 0.036153846153846154,
+      "best_round_mean": 2.0
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 2,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.49868934693474576,
+      "pr_auc_std": 0.005857128647786472,
+      "roc_auc_mean": 0.8664093048236635,
+      "rec1fpr_mean": 0.4203309692671395,
+      "last_pr_mean": 0.4966853327573227,
+      "best_round_mean": 43.333333333333336
+    },
+    {
+      "attack": "sign_flip_scaled",
+      "n_malicious": 2,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.4337186856220721,
+      "pr_auc_std": 0.014239981677811877,
+      "roc_auc_mean": 0.8402343871250458,
+      "rec1fpr_mean": 0.3599684791174152,
+      "last_pr_mean": 0.3208131557826541,
+      "best_round_mean": 4.0
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 1,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.5168810234653002,
+      "pr_auc_std": 0.005176213921016906,
+      "roc_auc_mean": 0.8670193304740369,
+      "rec1fpr_mean": 0.4405043341213554,
+      "last_pr_mean": 0.5084628489436986,
+      "best_round_mean": 27.0
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 1,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.5050024201068891,
+      "pr_auc_std": 0.005130720790699606,
+      "roc_auc_mean": 0.8699306614654555,
+      "rec1fpr_mean": 0.4302600472813239,
+      "last_pr_mean": 0.5040700146608401,
+      "best_round_mean": 48.0
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 1,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.5275331730708818,
+      "pr_auc_std": 0.008329122419320817,
+      "roc_auc_mean": 0.866765872055041,
+      "rec1fpr_mean": 0.46304176516942475,
+      "last_pr_mean": 0.5097249994065896,
+      "best_round_mean": 28.666666666666668
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 2,
+      "aggregator": "FedAvg",
+      "pr_auc_mean": 0.49724268966123875,
+      "pr_auc_std": 0.002580197222382778,
+      "roc_auc_mean": 0.8686503761255798,
+      "rec1fpr_mean": 0.42206461780929866,
+      "last_pr_mean": 0.48444822365900103,
+      "best_round_mean": 12.666666666666666
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 2,
+      "aggregator": "FLTrust",
+      "pr_auc_mean": 0.4954104157426989,
+      "pr_auc_std": 0.008966719952026697,
+      "roc_auc_mean": 0.8657342877924782,
+      "rec1fpr_mean": 0.41749408983451536,
+      "last_pr_mean": 0.4941203568503445,
+      "best_round_mean": 31.333333333333332
+    },
+    {
+      "attack": "random_noise",
+      "n_malicious": 2,
+      "aggregator": "CoordMedian",
+      "pr_auc_mean": 0.5095704303848189,
+      "pr_auc_std": 0.009298654445659813,
+      "roc_auc_mean": 0.8647457753610929,
+      "rec1fpr_mean": 0.4359338061465721,
+      "last_pr_mean": 0.48184251716421156,
+      "best_round_mean": 18.0
+    }
+  ]
+}

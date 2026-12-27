@@ -143,3 +143,61 @@ Place `train_transaction.csv` and `train_identity.csv` in `data/raw/`, then run 
 6. **4 attention heads (32 dims/head, LayerNorm)** instead of BatchNorm, preparing cleanly for Phase 2 federated aggregation.
 
 For a detailed step-by-step walkthrough of every milestone and diagnostic, see [`reports/PROCESS_LOG.md`](reports/PROCESS_LOG.md).
+
+---
+
+## 6. Phase 2 — Federated Core (`phase2-fed`)
+
+Builds on frozen Phase 1 (`v1` / `graph_v1`, unmodified) to evaluate 5-bank federated preprocessing (`v1-fed`), `FedAvg`, strong non-IID (`ProductCD` + `FedProx`), Byzantine attacks / `FLTrust`, client-level DP on `CausalGAT`, optional record-level Opacus DP-SGD on `BaselineMLP`, and pre-registered single-pass `test` + 50-window `monitor` evaluation. Full results and limitations: [`reports/fed/summary.md`](reports/fed/summary.md).
+
+### Separate Opacus Environment (Optional Record-Level DP on `BaselineMLP` Only)
+`.venv` is kept untouched. Record-level Opacus DP-SGD runs in an isolated `.venv-opacus`:
+
+```powershell
+uv venv .venv-opacus --python 3.11 --seed
+uv pip install --python .\.venv-opacus\Scripts\python.exe -r requirements-opacus.txt
+```
+
+### Phase 2 Run Order (P0 → P7)
+
+```powershell
+# P0: Federated preprocessing (v1-fed) & LightGBM check
+.\.venv\Scripts\python.exe -m src.fed_stats
+
+# P1: Bank split stats & per-bank strictly causal graphs
+.\.venv\Scripts\python.exe -m src.fed_bank_graph
+
+# P2: Non-federated centralized & local-only baselines on v1-fed (val only)
+.\.venv\Scripts\python.exe -m src.fed_baselines
+
+# P3: Plain-PyTorch FedAvg (E=1, E=3; Flower/Ray crashed on Windows smoke test)
+.\.venv\Scripts\python.exe -m src.fed_server
+
+# P4: Strong non-IID splits (Dirichlet label skew & ProductCD cut-graph + FedProx + oracle)
+.\.venv\Scripts\python.exe -m src.fed_noniid
+.\.venv\Scripts\python.exe -m src.fed_p4_followup
+
+# P5: Byzantine attacks (label_flip, sign_flip_scaled, random_noise), FLTrust & CoordMedian
+.\.venv\Scripts\python.exe -m src.fltrust
+
+# P6: Client-level DP-FedAvg + DP+FLTrust (CausalGAT) & optional record-level Opacus (BaselineMLP)
+.\.venv\Scripts\python.exe -m src.fed_dp
+.\.venv-opacus\Scripts\python.exe -m src.fed_dp_mlp_opacus
+
+# P7: Pre-registered final evaluation (val repro checks -> single-pass test + 50-window monitor)
+.\.venv\Scripts\python.exe -m src.fed_p7_eval --phase train
+.\.venv\Scripts\python.exe -m src.fed_p7_eval --phase eval
+.\.venv-opacus\Scripts\python.exe -m src.fed_p7_opacus_eval
+
+# Full test suite (Phase 1 + Phase 2)
+.\.venv\Scripts\python.exe -m pytest -v -rs tests/
+```
+
+### Phase 2 Simplifications
+- **Simulated banks** (`card1` hash `bank_id`, Dirichlet skew, `ProductCD` mapping) rather than real multi-institution silos.
+- **Pooled feature selection** (`v1` `K=100` list and `V`-pruning reused in `v1-fed`).
+- **Simulated trusted root set** (earliest `2,000` train rows removed from bank data for `FLTrust`).
+- **Plain PyTorch simulation loop** instead of Flower (no real network/cryptographic secure aggregation; `ε_central` assumes secure aggregation).
+- **Non-adaptive attacks & fixed attacker banks**; clean pooled `val` used for `best_round` selection (except fixed-round DP runs).
+- **Bank-level vs record-level DP:** bank-level DP protects bank participation; Opacus record-level DP protects individual transactions and applies **only** to `BaselineMLP`, not `CausalGAT`.
+- **`test` and `monitor` were already evaluated once in Phase 1 (`m6`)**; all P7 choices were pre-registered on `val`.
