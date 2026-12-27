@@ -1,0 +1,81 @@
+{
+  "fed_feature_selection": [
+    {
+      "config": "v1_fed_all88",
+      "n_num": 88,
+      "val_pr_mean": 0.534820372046751,
+      "val_pr_std": 0.0033077324984725235,
+      "val_roc_mean": 0.8811675109061429,
+      "val_rec1_mean": 0.46304176516942475
+    },
+    {
+      "config": "fed_cohen_top70",
+      "n_num": 70,
+      "val_pr_mean": 0.5254905006013441,
+      "val_pr_std": 0.009644545465016464,
+      "val_roc_mean": 0.8734003707623899,
+      "val_rec1_mean": 0.45752561071710013
+    }
+  ],
+  "fed_feature_kept_k": 70,
+  "fed_feature_dropped": [
+    "TransactionAmt",
+    "card1_freq",
+    "addr1_freq",
+    "card2_freq",
+    "V53",
+    "amt_log",
+    "dist1",
+    "V54",
+    "V310",
+    "miss_pat_015",
+    "V76",
+    "V130",
+    "V13",
+    "V223",
+    "V12",
+    "missing_key_count",
+    "miss_pat_038",
+    "miss_pat_017"
+  ],
+  "card2_edge_loss": [
+    {
+      "edge_type": "uid",
+      "total": 1412405,
+      "removed": 0,
+      "loss_share": 0.0
+    },
+    {
+      "edge_type": "card1_addr1",
+      "total": 2253221,
+      "removed": 21870,
+      "loss_share": 0.009706105171219335
+    },
+    {
+      "edge_type": "device_id31_id33",
+      "total": 0,
+      "removed": 0,
+      "loss_share": 0.0
+    },
+    {
+      "edge_type": "pemail_addr1_card1",
+      "total": 1517302,
+      "removed": 15263,
+      "loss_share": 0.01005930263059035
+    },
+    {
+      "edge_type": "TOTAL",
+      "total": 5182928,
+      "removed": 37133,
+      "loss_share": 0.007164483087552055
+    }
+  ],
+  "card2_fedavg_mean_pr": 0.5313688005924212,
+  "card2_fedavg_std_pr": 0.004694133858210338,
+  "card2_fedavg_mean_roc": 0.8696030883029838,
+  "card2_fedavg_mean_rec1": 0.46036249014972414,
+  "secagg_check": {
+    "max_abs_err_vs_plaintext": 3.725290298461914e-09,
+    "masked_to_raw_norm_ratio": 502.18242074639727
+  }
+}
